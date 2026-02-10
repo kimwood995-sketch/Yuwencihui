@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语文生字词学习站 - 拼音选汉字</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+        }
+        
+        :root {
+            --primary: #4CAF50; /* 百词斩主绿色 */
+            --secondary: #FF9800; /* 百词斩橙色 */
+            --accent: #2196F3; /* 百词斩蓝色 */
+            --light: #F5F5F5; /* 浅灰色背景 */
+            --dark: #333333; /* 深色文字 */
+            --white: #FFFFFF;
+            --correct: #4CAF50; /* 正确绿色 */
+            --wrong: #F44336; /* 错误红色 */
+            --gray: #E0E0E0; /* 灰色边框 */
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            padding-bottom: 40px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 顶部栏 - 百词斩风格 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background-color: var(--white);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            border-left: 6px solid var(--primary);
+        }
+        
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo {
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .logo-text {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .logo-subtext {
+            font-size: 16px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .stats-bar {
+            display: flex;
+            gap: 25px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 4px;
+        }
+        
+        /* 年级选择器 */
+        .grade-selector-container {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .grade-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .grade-btn {
+            padding: 14px 24px;
+            background-color: var(--white);
+            border: 2px solid var(--gray);
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--dark);
+        }
+        
+        .grade-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary);
+        }
+        
+        .grade-btn.active {
+            background-color: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+        
+        /* 游戏主区域 */
+        .game-main {
+            background-color: var(--white);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-main::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+        }
+        
+        .game-header {
+            margin-bottom: 30px;
+        }
+        
+        .game-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+        
+        .game-subtitle {
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .progress-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .progress-bar {
+            flex-grow: 1;
+            height: 10px;
+            background-color: #E0E0E0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-right: 20px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+        
+        .progress-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            min-width: 80px;
+            text-align: right;
+        }
+        
+        /* 题目区域 */
+        .question-area {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background-color: #F9F9F9;
+            border-radius: 16px;
+            border: 2px dashed #E0E0E0;
+        }
+        
+        .pinyin-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+        }
+        
+        .question-instruction {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .hint-area {
+            font-size: 18px;
+            color: #888;
+            font-style: italic;
+            margin-top: 25px;
+            padding: 15px;
+            background-color: rgba(33, 150, 243, 0.05);
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        /* 选项区域 */
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .option-btn {
+            padding: 25px 20px;
+            background-color: var(--white);
+            border: 2px solid var(--gray);
+            border-radius: 14px;
+            font-size: 28px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            color: var(--dark);
+            font-family: 'KaiTi', 'STKaiti', serif;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
+            border-color: var(--accent);
+        }
+        
+        .option-btn.correct {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-color: var(--correct);
+            color: #2E7D32;
+        }
+        
+        .option-btn.wrong {
+            background-color: rgba(244, 67, 54, 0.1);
+            border-color: var(--wrong);
+            color: #C62828;
+        }
+        
+        /* 答案和解释区域 */
+        .answer-explanation-area {
+            background-color: #F0F7FF;
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 20px;
+            border-left: 6px solid var(--accent);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .answer-area {
+            margin-bottom: 25px;
+        }
+        
+        .answer-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .correct-answer {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .correct-word {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--primary);
+            font-family: 'KaiTi', 'STKaiti', serif;
+        }
+        
+        .correct-pinyin {
+            font-size: 24px;
+            color: var(--secondary);
+            font-weight: 600;
+        }
+        
+        .pronunciation-btn {
+            padding: 8px 16px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .pronunciation-btn:hover {
+            background-color: #3D8B40;
+            transform: translateY(-2px);
+        }
+        
+        .explanation-area {
+            border-top: 2px solid rgba(33, 150, 243, 0.2);
+            padding-top: 25px;
+        }
+        
+        .explanation-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .explanation-text {
+            font-size: 18px;
+            line-height: 1.7;
+            color: #444;
+        }
+        
+        /* 控制按钮 */
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .control-btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hint-btn {
+            background-color: var(--white);
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+        }
+        
+        .next-btn {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+        
+        /* 底部统计区域 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .stat-box {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+        
+        .stat-box-value {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .stat-box-label {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .accuracy-ring {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            position: relative;
+        }
+        
+        .accuracy-ring circle {
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        .accuracy-ring-bg {
+            stroke: #F0F0F0;
+        }
+        
+        .accuracy-ring-fill {
+            stroke: var(--primary);
+            transition: stroke-dashoffset 1s ease;
+        }
+        
+        .accuracy-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .accuracy-label {
+            text-align: center;
+            font-size: 16px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        /* 得分动画 */
+        .score-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 60px;
+            font-weight: 700;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            animation: scorePop 1.2s ease-out;
+        }
+        
+        @keyframes scorePop {
+            0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1.5); opacity: 0; }
+        }
+        
+        /* 完成卡片 */
+        .completion-card {
+            display: none;
+            text-align: center;
+            padding: 40px 30px;
+        }
+        
+        .completion-icon {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: var(--primary);
+            font-size: 36px;
+        }
+        
+        .completion-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        
+        .completion-score {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .completion-text {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .completion-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        
+        .restart-btn {
+            padding: 16px 32px;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .restart-btn:hover {
+            background-color: #3D8B40;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .stats-bar {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .pinyin-display {
+                font-size: 36px;
+            }
+            
+            .question-instruction {
+                font-size: 18px;
+            }
+            
+            .option-btn {
+                font-size: 24px;
+                padding: 20px;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .control-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* 词库卡片 */
+        .wordbank-container {
+            background-color: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+        
+        .wordbank-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-wordbank {
+            padding: 10px 20px;
+            background-color: var(--white);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-wordbank:hover {
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        .wordbank-list {
+            display: none;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .wordbank-list.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .wordbank-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .word-tag {
+            padding: 10px 16px;
+            background-color: #F0F7FF;
+            border-radius: 20px;
+            font-size: 16px;
+            color: var(--accent);
+            border: 1px solid rgba(33, 150, 243, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .word-tag:hover {
+            background-color: rgba(33, 150, 243, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .word-tag .pinyin {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* 音效控制 */
+        .sound-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+        
+        .sound-toggle {
+            width: 50px;
+            height: 50px;
+            background-color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            font-size: 22px;
+            color: var(--accent);
+            transition: all 0.3s ease;
+        }
+        
+        .sound-toggle:hover {
+            transform: scale(1.1);
+        }
+        
+        .sound-toggle.muted {
+            color: #999;
+        }
+        
+        /* 反馈动画 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 0.3s ease;
+        }
+        
+        /* 音标标注 */
+        .pinyin-with-tone {
+            display: inline-block;
+            position: relative;
+        }
+        
+        .tone-mark {
+            position: absolute;
+            top: -8px;
+            right: -5px;
+            font-size: 14px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- 音频元素用于播放音效 -->
+    <audio id="correctSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="wrongSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" type="audio/mpeg">
+    </audio>
+    
+    <div class="container">
+        <!-- 顶部栏 -->
+        <div class="header">
+            <div class="logo-area">
+                <div class="logo">
+                    <i class="fas fa-language"></i>
+                </div>
+                <div>
+                    <div class="logo-text">拼音选汉字</div>
+                    <div class="logo-subtext">人教版初中语文生字词学习</div>
+                </div>
+            </div>
+            
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalWordsCount">0</div>
+                    <div class="stat-label">总词库量</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="currentGradeCount">0</div>
+                    <div class="stat-label">当前年级</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="gamesPlayed">0</div>
+                    <div class="stat-label">学习次数</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 年级选择器 -->
+        <div class="grade-selector-container">
+            <div class="section-title">
+                <i class="fas fa-graduation-cap"></i>
+                选择学习年级
+            </div>
+            <div class="grade-selector">
+                <button class="grade-btn active" data-grade="7-1">七年级上册</button>
+                <button class="grade-btn" data-grade="7-2">七年级下册</button>
+                <button class="grade-btn" data-grade="8-1">八年级上册</button>
+                <button class="grade-btn" data-grade="8-2">八年级下册</button>
+                <button class="grade-btn" data-grade="9-1">九年级上册</button>
+                <button class="grade-btn" data-grade="9-2">九年级下册</button>
+            </div>
+        </div>
+        
+        <!-- 游戏主区域 -->
+        <div class="game-main">
+            <div class="game-header">
+                <div class="game-title">根据拼音选择正确的汉字</div>
+                <div class="game-subtitle">选择与拼音对应的正确词语，学习词语解释</div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">1/10</div>
+            </div>
+            
+            <div class="question-area">
+                <div class="pinyin-display" id="pinyinDisplay">选择年级开始</div>
+                <div class="question-instruction">下面哪个词语的拼音是上面显示的？</div>
+                <div class="hint-area" id="hintArea">提示：这个词语有<span id="wordLength">0</span>个字</div>
+            </div>
+            
+            <div class="options-container" id="optionsContainer">
+                <!-- 选项将通过JavaScript动态生成 -->
+            </div>
+            
+            <!-- 答案和解释区域 -->
+            <div class="answer-explanation-area" id="answerExplanationArea">
+                <div class="answer-area">
+                    <div class="answer-title">
+                        <i class="fas fa-check-circle"></i>
+                        正确答案
+                    </div>
+                    <div class="correct-answer">
+                        <div class="correct-word" id="correctWord"></div>
+                        <div class="correct-pinyin" id="correctPinyin"></div>
+                        <button class="pronunciation-btn" id="pronunciationBtn">
+                            <i class="fas fa-volume-up"></i>
+                            听读音
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="explanation-area">
+                    <div class="explanation-title">
+                        <i class="fas fa-lightbulb"></i>
+                        词语解释
+                    </div>
+                    <div class="explanation-text" id="explanationText"></div>
+                </div>
+            </div>
+            
+            <!-- 控制按钮 -->
+            <div class="controls">
+                <button class="control-btn hint-btn" id="hintBtn">
+                    <i class="fas fa-lightbulb"></i>
+                    提示 (-5分)
+                </button>
+                <button class="control-btn next-btn" id="nextBtn">
+                    下一题
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            
+            <!-- 统计区域 -->
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-box-value" id="scoreValue">0</div>
+                    <div class="stat-box-label">当前得分</div>
+                </div>
+                
+                <div class="stat-box">
+                    <div class="accuracy-ring">
+                        <svg width="120" height="120" viewBox="0 0 120 120">
+                            <circle class="accuracy-ring-bg" cx="60" cy="60" r="54" stroke-width="10"></circle>
+                            <circle class="accuracy-ring-fill" cx="60" cy="60" r="54" stroke-width="10" 
+                                    stroke-dasharray="339.292" stroke-dashoffset="339.292"></circle>
+                        </svg>
+                        <div class="accuracy-value" id="accuracyRingValue">0%</div>
+                    </div>
+                    <div class="stat-box-label">正确率</div>
+                </div>
+                
+                <div class="stat-box">
+                    <div class="stat-box-value" id="correctCount">0</div>
+                    <div class="stat-box-label">答对题数</div>
+                </div>
+            </div>
+            
+            <!-- 完成卡片 -->
+            <div class="completion-card" id="completionCard">
+                <div class="completion-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="completion-title">恭喜完成学习！</div>
+                <div class="completion-score" id="finalScore">0</div>
+                <div class="completion-text" id="completionMessage">你答对了 <span id="finalCorrectCount">0</span> 题，共 <span id="totalQuestions">10</span> 题</div>
+                <div class="completion-buttons">
+                    <button class="restart-btn" id="restartBtn">
+                        <i class="fas fa-redo"></i>
+                        重新开始
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 词库卡片 -->
+        <div class="wordbank-container">
+            <div class="wordbank-header">
+                <div class="section-title">
+                    <i class="fas fa-book"></i>
+                    当前年级词库
+                </div>
+                <button class="toggle-wordbank" id="toggleWordbank">
+                    <i class="fas fa-list"></i>
+                    查看词库
+                </button>
+            </div>
+            
+            <div class="wordbank-list" id="wordbankList">
+                <div class="wordbank-items" id="wordbankItems">
+                    <!-- 词库将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 音效控制按钮 -->
+    <div class="sound-control">
+        <div class="sound-toggle" id="soundToggle">
+            <i class="fas fa-volume-up"></i>
+        </div>
+    </div>
+    
+    <!-- 得分动画容器 -->
+    <div id="scoreAnimation"></div>
+    
+    <script>
+        // 完整的人教版初中语文生字词数据 - 拼音选汉字版本
+        const wordData = {
+            "7-1": [
+                {word: "分歧", pinyin: "qí", explanation: "分歧：指意见、主张等不一致，有差别。"},
+                {word: "拆散", pinyin: "chāi sàn", explanation: "拆散：使家庭、集体等分散。"},
+                {word: "一霎时", pinyin: "shà", explanation: "一霎时：极短的时间，形容时间非常短暂。"},
+                {word: "熬过", pinyin: "áo", explanation: "熬过：艰难地度过，通常指度过困难时期。"},
+                {word: "瘫痪", pinyin: "tān huàn", explanation: "瘫痪：身体某部分丧失运动能力。"},
+                {word: "沉寂", pinyin: "jì", explanation: "沉寂：十分寂静，没有一点声音。"},
+                {word: "憔悴", pinyin: "qiáo cuì", explanation: "憔悴：形容人瘦弱，面色不好看。通常指因生病、劳累或忧愁而显得消瘦、脸色难看。"},
+                {word: "淡雅", pinyin: "yǎ", explanation: "淡雅：素净雅致，颜色、花样等素淡而不俗艳。"},
+                {word: "捶打", pinyin: "chuí", explanation: "捶打：用拳头或棒槌敲打。"},
+                {word: "整宿", pinyin: "xiǔ", explanation: "整宿：整夜，整个晚上。"},
+                {word: "豌豆", pinyin: "wān", explanation: "豌豆：一种豆类植物，果实为荚果，种子圆形。"},
+                {word: "仿膳", pinyin: "shàn", explanation: "仿膳：模仿宫廷菜肴风味的饭菜。"},
+                {word: "抹泪", pinyin: "mǒ", explanation: "抹泪：擦眼泪。"},
+                {word: "攥着", pinyin: "zuàn", explanation: "攥着：用手紧紧握着。"},
+                {word: "树杈", pinyin: "chà", explanation: "树杈：树木的分枝。"},
+                {word: "寒战", pinyin: "zhàn", explanation: "寒战：因受冷或受惊而身体发抖。"},
+                {word: "脸颊", pinyin: "jiá", explanation: "脸颊：脸的两侧。"},
+                {word: "羚羊", pinyin: "línɡ", explanation: "羚羊：一种哺乳动物，形似山羊，四肢细长，跑得快。"},
+                {word: "匿笑", pinyin: "nì", explanation: "匿笑：偷偷地笑。"},
+                {word: "祷告", pinyin: "dǎo", explanation: "祷告：向神祈求保佑。"},
+                {word: "并蒂", pinyin: "dì", explanation: "并蒂：并排地长在同一茎上的两朵花，常比喻恩爱的夫妻。"},
+                {word: "菡萏", pinyin: "hàn dàn", explanation: "菡萏：荷花的别称。"},
+                {word: "攲斜", pinyin: "qī xié", explanation: "攲斜：倾斜，歪斜。"},
+                {word: "荫蔽", pinyin: "bì", explanation: "荫蔽：遮蔽；隐蔽。"},
+                {word: "磕头", pinyin: "kē", explanation: "磕头：旧时礼节，跪在地上两手扶地，头近地或着地。"},
+                {word: "焚香", pinyin: "fén", explanation: "焚香：烧香。"},
+                {word: "褪色", pinyin: "tuì", explanation: "褪色：颜色逐渐变淡。"},
+                {word: "时辰", pinyin: "chen", explanation: "时辰：旧时计时的单位，一昼夜分为十二个时辰。"},
+                {word: "模仿", pinyin: "mó", explanation: "模仿：照某种现成的样子学着做。"},
+                {word: "卜问", pinyin: "bǔ", explanation: "卜问：用占卜来预测吉凶。"},
+                {word: "黑痣", pinyin: "zhì", explanation: "黑痣：皮肤上的黑色斑点。"},
+                {word: "音调", pinyin: "diào", explanation: "音调：声音的高低。"},
+                {word: "榆钱", pinyin: "yú", explanation: "榆钱：榆树的果实，形状圆而小，像小铜钱。"},
+                {word: "劝慰", pinyin: "wèi", explanation: "劝慰：劝解安慰。"},
+                {word: "搓捻", pinyin: "cuō niǎn", explanation: "搓捻：用手搓转。"},
+                {word: "赠送", pinyin: "zènɡ", explanation: "赠送：无代价地把东西送给别人。"},
+                {word: "涨红", pinyin: "zhànɡ", explanation: "涨红：因充血而发红。"},
+                {word: "截然", pinyin: "jié", explanation: "截然：界限分明，像割断一样。"},
+                {word: "企盼", pinyin: "qǐ", explanation: "企盼：盼望。"},
+                {word: "唯恐", pinyin: "wéi", explanation: "唯恐：只怕。"},
+                {word: "冷漠", pinyin: "mò", explanation: "冷漠：冷淡，不关心。"},
+                {word: "尴尬", pinyin: "ɡān ɡà", explanation: "尴尬：处境困难，不好处理。"},
+                {word: "遗憾", pinyin: "hàn", explanation: "遗憾：不称心，惋惜。"},
+                {word: "须臾", pinyin: "yú", explanation: "须臾：极短的时间。"},
+                {word: "绰号", pinyin: "chuò", explanation: "绰号：外号。"},
+                {word: "叛逆", pinyin: "nì", explanation: "叛逆：背叛，有反抗思想。"},
+                {word: "嘈杂", pinyin: "cáo", explanation: "嘈杂：声音杂乱，喧闹。"},
+                {word: "屏息", pinyin: "bǐnɡ", explanation: "屏息：暂时抑止呼吸。"},
+                {word: "朗润", pinyin: "lǎnɡ rùn", explanation: "朗润：明朗润泽。"},
+                {word: "酝酿", pinyin: "yùn niànɡ", explanation: "酝酿：原指造酒的发酵过程，比喻做准备工作，如事先考虑、商量、准备等。"},
+                {word: "卖弄", pinyin: "mài nonɡ", explanation: "卖弄：有意显示、炫耀。"},
+                {word: "婉转", pinyin: "wǎn zhuǎn", explanation: "婉转：声音抑扬动听。"},
+                {word: "嘹亮", pinyin: "liáo", explanation: "嘹亮：声音清晰响亮。"},
+                {word: "黄晕", pinyin: "yùn", explanation: "黄晕：昏黄不明亮。"},
+                {word: "烘托", pinyin: "hōnɡ", explanation: "烘托：陪衬，使明显突出。"},
+                {word: "水藻", pinyin: "zǎo", explanation: "水藻：水生藻类植物。"},
+                {word: "贮蓄", pinyin: "zhù xù", explanation: "贮蓄：储存，积蓄。指把东西存起来，积累起来。"},
+                {word: "澄清", pinyin: "chénɡ", explanation: "澄清：清澈，明亮。"},
+                {word: "攀附", pinyin: "pān fù", explanation: "攀附：附着东西往上爬，比喻投靠有权势的人。"},
+                {word: "蜷曲", pinyin: "quán", explanation: "蜷曲：弯曲。"},
+                {word: "倏忽", pinyin: "shū", explanation: "倏忽：忽然，很快地。"},
+                {word: "肥硕", pinyin: "shuò", explanation: "肥硕：又大又饱满。"},
+                {word: "栖息", pinyin: "qī", explanation: "栖息：停留，休息。"},
+                {word: "归泊", pinyin: "bó", explanation: "归泊：返回，停泊。"},
+                {word: "寥廓", pinyin: "liáo kuò", explanation: "寥廓：高远空旷。"},
+                {word: "枯涸", pinyin: "hé", explanation: "枯涸：干涸，没有水。"},
+                {word: "清冽", pinyin: "liè", explanation: "清冽：清冷，清凉。"},
+                {word: "梦寐", pinyin: "mèi", explanation: "梦寐：睡梦。"},
+                {word: "迸溅", pinyin: "bènɡ jiàn", explanation: "迸溅：向四外溅。"},
+                {word: "挑逗", pinyin: "tiǎo dòu", explanation: "挑逗：逗引，招惹。"},
+                {word: "伫立", pinyin: "zhù", explanation: "伫立：长时间地站着。多用于形容人长时间站立不动。"},
+                {word: "伶仃", pinyin: "líng dīnɡ", explanation: "伶仃：孤独，没有依靠。"},
+                {word: "稀零", pinyin: "xī", explanation: "稀零：稀疏，零落。"},
+                {word: "收敛", pinyin: "liǎn", explanation: "收敛：减弱或消失。"},
+                {word: "宽恕", pinyin: "shù", explanation: "宽恕：宽容饶恕。"},
+                {word: "卑微", pinyin: "bēi", explanation: "卑微：地位低下。"},
+                {word: "痴想", pinyin: "chī", explanation: "痴想：发呆地想，幻想。指不切实际、沉迷于某种想法。"},
+                {word: "隐秘", pinyin: "mì", explanation: "隐秘：隐蔽，不外露。"},
+                {word: "诱惑", pinyin: "yòu huò", explanation: "诱惑：使用手段，使人认识模糊而做坏事。"},
+                {word: "喧腾", pinyin: "xuān", explanation: "喧腾：喧闹沸腾。"},
+                {word: "一瞬间", pinyin: "shùn", explanation: "一瞬间：转眼之间，形容时间极短。"},
+                {word: "骸骨", pinyin: "hái", explanation: "骸骨：尸骨，骨头。多指人的尸骨。"},
+                {word: "葱茏", pinyin: "cōnɡ lónɡ", explanation: "葱茏：草木青翠茂盛。"},
+                {word: "幽雅", pinyin: "yǎ", explanation: "幽雅：幽静而雅致。"},
+                {word: "峰峦", pinyin: "luán", explanation: "峰峦：山峰和山峦。指连绵的山峰。"},
+                {word: "点缀", pinyin: "zhuì", explanation: "点缀：加以衬托或装饰，使原有事物更加美好。"},
+                {word: "轻盈", pinyin: "yínɡ", explanation: "轻盈：形容女子动作轻快。"},
+                {word: "匀称", pinyin: "chèn", explanation: "匀称：均匀，比例和谐。"},
+                {word: "崩塌", pinyin: "bēnɡ tā", explanation: "崩塌：崩裂倒塌。"},
+                {word: "弥漫", pinyin: "mí", explanation: "弥漫：充满，布满。"},
+                {word: "征兆", pinyin: "zhào", explanation: "征兆：预兆，先兆。指事情发生前显露出来的迹象。"},
+                {word: "狩猎", pinyin: "shòu", explanation: "狩猎：打猎。"},
+                {word: "喧嚣", pinyin: "xuān xiāo", explanation: "喧嚣：声音杂乱，不清静。"},
+                {word: "喑哑", pinyin: "yīn yǎ", explanation: "喑哑：嗓子干涩发不出声音或发音低而不清楚。"},
+                {word: "静谧", pinyin: "mì", explanation: "静谧：安静，宁静。形容环境非常安静。"},
+                {word: "篡夺", pinyin: "cuàn", explanation: "篡夺：用不正当的手段夺取。"},
+                {word: "劫掠", pinyin: "jié lüè", explanation: "劫掠：抢劫掠夺。"},
+                {word: "妥当", pinyin: "tuǒ dànɡ", explanation: "妥当：稳妥适当。"},
+                {word: "滑稽", pinyin: "jī", explanation: "滑稽：形容言语、动作引人发笑。"},
+                {word: "陛下", pinyin: "bì", explanation: "陛下：对君主的尊称。"},
+                {word: "精致", pinyin: "zhì", explanation: "精致：精巧细致。"},
+                {word: "头衔", pinyin: "xián", explanation: "头衔：指官衔、学衔等称号。"},
+                {word: "爵士", pinyin: "jué", explanation: "爵士：欧洲君主国的一种爵位。"},
+                {word: "炫耀", pinyin: "xuàn yào", explanation: "炫耀：夸耀。"},
+                {word: "称职", pinyin: "chèn", explanation: "称职：思想水平和工作能力都能胜任所担任的职务。"},
+                {word: "女娲", pinyin: "wā", explanation: "女娲：神话中炼石补天的女神。"},
+                {word: "澄澈", pinyin: "chénɡ chè", explanation: "澄澈：清澈透明。"},
+                {word: "绵延", pinyin: "yán", explanation: "绵延：延续不断。"},
+                {word: "嬉戏", pinyin: "xī", explanation: "嬉戏：游戏，玩耍。"},
+                {word: "孪生", pinyin: "luán", explanation: "孪生：同一胎出生的。"},
+                {word: "水波粼粼", pinyin: "lín", explanation: "水波粼粼：形容水明净。"},
+                {word: "各得其所", pinyin: "suǒ", explanation: "各得其所：每个人或事物都得到恰当的位置或安排。"},
+                {word: "絮絮叨叨", pinyin: "xù dāo", explanation: "絮絮叨叨：形容说话啰嗦。"},
+                {word: "花团锦簇", pinyin: "jǐn cù", explanation: "花团锦簇：形容五彩缤纷，十分鲜艳多彩的景象。"},
+                {word: "小心翼翼", pinyin: "yì", explanation: "小心翼翼：谨慎小心，一点不敢疏忽。"},
+                {word: "恍然大悟", pinyin: "huǎng", explanation: "恍然大悟：形容一下子明白过来。"},
+                {word: "混为一谈", pinyin: "hùn", explanation: "混为一谈：把不同的事物混在一起，当作同样的事物谈论。"},
+                {word: "蛛丝马迹", pinyin: "zhū", explanation: "蛛丝马迹：比喻事情所留下的隐约可寻的痕迹和线索。"},
+                {word: "停滞不前", pinyin: "zhì", explanation: "停滞不前：停止下来，不继续前进。"},
+                {word: "滚瓜烂熟", pinyin: "shú", explanation: "滚瓜烂熟：形容读书或背书流利纯熟。"},
+                {word: "鸦雀无声", pinyin: "", explanation: "鸦雀无声：形容非常安静。"},
+                {word: "洗耳恭听", pinyin: "gōnɡ", explanation: "洗耳恭听：专心地听。"},
+                {word: "得意忘形", pinyin: "", explanation: "得意忘形：形容高兴得失去了常态。"},
+                {word: "繁花嫩叶", pinyin: "nèn", explanation: "繁花嫩叶：茂盛的花朵和娇嫩的叶子。"},
+                {word: "抖擞精神", pinyin: "dǒu sǒu", explanation: "抖擞精神：振作精神。"},
+                {word: "梦寐以求", pinyin: "", explanation: "梦寐以求：睡梦中都想着寻找，形容迫切地希望着。"},
+                {word: "忍俊不禁", pinyin: "jīn", explanation: "忍俊不禁：忍不住笑。"},
+                {word: "仙露琼浆", pinyin: "qiónɡ jiānɡ", explanation: "仙露琼浆：比喻酒非常鲜美。"},
+                {word: "盘虬卧龙", pinyin: "qiú", explanation: "盘虬卧龙：形容树枝盘旋像盘曲的龙。"},
+                {word: "瘦骨嶙峋", pinyin: "lín xún", explanation: "瘦骨嶙峋：形容人消瘦露骨。"},
+                {word: "心惊肉跳", pinyin: "", explanation: "心惊肉跳：形容担心灾祸临头，恐慌不安。"},
+                {word: "头晕目眩", pinyin: "xuàn", explanation: "头晕目眩：头脑发晕，眼睛昏花。"},
+                {word: "一丝不苟", pinyin: "ɡǒu", explanation: "一丝不苟：形容做事认真细致，一点儿不马虎。"},
+                {word: "海枯石烂", pinyin: "kū", explanation: "海枯石烂：形容经历极长的时间。"},
+                {word: "日转星移", pinyin: "", explanation: "日转星移：形容时间流逝。"},
+                {word: "姿态万千", pinyin: "", explanation: "姿态万千：姿态多种多样。"},
+                {word: "弱肉强食", pinyin: "qiánɡ", explanation: "弱肉强食：指动物中弱者被强者吃掉，借指弱者被强者欺凌。"},
+                {word: "更胜一筹", pinyin: "chóu", explanation: "更胜一筹：比某物或某人更好一些。"},
+                {word: "惊慌失措", pinyin: "huānɡ cuò", explanation: "惊慌失措：由于惊慌，一下子不知怎么办才好。"},
+                {word: "开膛破肚", pinyin: "tánɡ", explanation: "开膛破肚：剖开胸膛和肚子。"},
+                {word: "昂首挺立", pinyin: "ánɡ", explanation: "昂首挺立：抬起头，笔直地站立着。"},
+                {word: "骇人听闻", pinyin: "hài", explanation: "骇人听闻：使人听了非常吃惊、害怕。"},
+                {word: "随声附和", pinyin: "hè", explanation: "随声附和：别人怎么说，就跟着怎么说。"},
+                {word: "踉踉跄跄", pinyin: "liànɡ qiànɡ", explanation: "踉踉跄跄：走路不稳，跌跌撞撞。"}
+            ],
+            "7-2": [
+                {word: "确凿", pinyin: "záo", explanation: "确凿：确实。"},
+                {word: "菜畦", pinyin: "qí", explanation: "菜畦：菜园里划分的小区，用于种植蔬菜。"},
+                {word: "桑椹", pinyin: "shèn", explanation: "桑椹：桑树的果实。"},
+                {word: "轻捷", pinyin: "jié", explanation: "轻捷：轻快敏捷。"},
+                {word: "蟋蟀", pinyin: "xī shuài", explanation: "蟋蟀：一种昆虫。"},
+                {word: "脑髓", pinyin: "suǐ", explanation: "脑髓：脑里的骨髓。"},
+                {word: "书塾", pinyin: "shú", explanation: "书塾：私塾。"},
+                {word: "蝉蜕", pinyin: "tuì", explanation: "蝉蜕：蝉的幼虫变为成虫时蜕下的壳。"},
+                {word: "拥肿", pinyin: "yōnɡ zhǒnɡ", explanation: "拥肿：过度肥胖，转动不灵。"},
+                {word: "骊歌", pinyin: "lí", explanation: "骊歌：告别的歌。"},
+                {word: "肿胀", pinyin: "zhànɡ", explanation: "肿胀：肌肉、皮肤等因发炎或充血而体积增大。"},
+                {word: "花圃", pinyin: "pǔ", explanation: "花圃：种花草的园地。"},
+                {word: "丑陋", pinyin: "lòu", explanation: "丑陋：难看。"},
+                {word: "讪笑", pinyin: "shàn", explanation: "讪笑：讥笑。"},
+                {word: "嫉妒", pinyin: "jí dù", explanation: "嫉妒：因别人比自己好而心怀怨恨。"},
+                {word: "澎湃", pinyin: "pénɡ pài", explanation: "澎湃：形容波浪互相撞击。"},
+                {word: "狂澜", pinyin: "lán", explanation: "狂澜：巨大的波浪。"},
+                {word: "屏障", pinyin: "zhànɡ", explanation: "屏障：像屏风那样遮挡着的东西。"},
+                {word: "哺育", pinyin: "bǔ", explanation: "哺育：喂养，培养。"},
+                {word: "懊悔", pinyin: "ào", explanation: "懊悔：做错了事或说错了话，心里自恨不该这样。"},
+                {word: "祈祷", pinyin: "qí dǎo", explanation: "祈祷：向神祝告求福。宗教仪式之一。"},
+                {word: "逼狭", pinyin: "xiá", explanation: "逼狭：狭窄。"},
+                {word: "崎岖", pinyin: "qí qū", explanation: "崎岖：形容山路不平。"},
+                {word: "炽痛", pinyin: "chì", explanation: "炽痛：热烈而深切地痛苦。"},
+                {word: "嗥鸣", pinyin: "háo", explanation: "嗥鸣：号叫。"},
+                {word: "斑斓", pinyin: "lán", explanation: "斑斓：色彩错杂灿烂的样子。"},
+                {word: "谰语", pinyin: "lán", explanation: "谰语：妄语。"},
+                {word: "怪诞", pinyin: "dàn", explanation: "怪诞：奇怪，古怪。"},
+                {word: "亘古", pinyin: "gèn", explanation: "亘古：整个古代，从古至今。"},
+                {word: "默契", pinyin: "qì", explanation: "默契：双方的意思没有明白说出而彼此有一致的了解。"},
+                {word: "田垄", pinyin: "lǒnɡ", explanation: "田垄：田埂。"},
+                {word: "蚱蜢", pinyin: "zhà měnɡ", explanation: "蚱蜢：一种昆虫。"},
+                {word: "污秽", pinyin: "huì", explanation: "污秽：肮脏的东西。"},
+                {word: "宰割", pinyin: "zǎi", explanation: "宰割：比喻侵略、压迫、剥削。"},
+                {word: "筹划", pinyin: "chóu", explanation: "筹划：想办法，定计划。"},
+                {word: "彷徨", pinyin: "pánɡ huánɡ", explanation: "彷徨：走来走去，犹疑不决，不知往哪个方向去。"},
+                {word: "仰慕", pinyin: "yǎnɡ mù", explanation: "仰慕：敬仰思慕。"},
+                {word: "衰微", pinyin: "shuāi", explanation: "衰微：衰落，不兴旺。"},
+                {word: "赫然", pinyin: "hè", explanation: "赫然：形容令人惊讶或引人注目的事物突然出现。"},
+                {word: "迭起", pinyin: "dié", explanation: "迭起：一次又一次地兴起、出现。"},
+                {word: "弥高", pinyin: "mí", explanation: "弥高：更高。"},
+                {word: "重荷", pinyin: "zhònɡ hè", explanation: "重荷：沉重的负担。"},
+                {word: "深邃", pinyin: "suì", explanation: "深邃：深奥。"},
+                {word: "踌躇", pinyin: "chóu chú", explanation: "踌躇：犹豫不决。"},
+                {word: "磐石", pinyin: "pán", explanation: "磐石：厚而大的石头。"},
+                {word: "归省", pinyin: "xǐnɡ", explanation: "归省：回家探望父母。"},
+                {word: "行辈", pinyin: "hánɡ", explanation: "行辈：排行和辈分。"},
+                {word: "撺掇", pinyin: "cuān duo", explanation: "撺掇：从旁鼓动人做某事。"},
+                {word: "凫水", pinyin: "fú", explanation: "凫水：游泳。"},
+                {word: "亢奋", pinyin: "kànɡ", explanation: "亢奋：极度兴奋。"},
+                {word: "晦暗", pinyin: "huì", explanation: "晦暗：昏暗，暗淡。"},
+                {word: "羁绊", pinyin: "jī bàn", explanation: "羁绊：缠住了不能脱身，束缚。"},
+                {word: "蓦然", pinyin: "mò", explanation: "蓦然：猛然，不经心地。"},
+                {word: "冗杂", pinyin: "rǒnɡ", explanation: "冗杂：繁杂。"},
+                {word: "搏击", pinyin: "bó", explanation: "搏击：奋力斗争和冲击。"},
+                {word: "烧灼", pinyin: "zhuó", explanation: "烧灼：烧、烫，使受伤。"},
+                {word: "惬意", pinyin: "qiè", explanation: "惬意：满意，称心，舒服。"},
+                {word: "静穆", pinyin: "mù", explanation: "静穆：安静庄严。"},
+                {word: "颦蹙", pinyin: "pín cù", explanation: "颦蹙：皱着眉头，形容忧愁。"},
+                {word: "粲然", pinyin: "càn", explanation: "粲然：笑容灿烂的样子。"},
+                {word: "嗔视", pinyin: "chēn", explanation: "嗔视：生气地看。"},
+                {word: "癫狂", pinyin: "diān", explanation: "癫狂：精神错乱，言行失常。"},
+                {word: "角逐", pinyin: "jué zhú", explanation: "角逐：武力竞争，争斗。"},
+                {word: "凛冽", pinyin: "lǐn liè", explanation: "凛冽：刺骨地寒冷。"},
+                {word: "吞噬", pinyin: "shì", explanation: "吞噬：吞食。"},
+                {word: "销蚀", pinyin: "shí", explanation: "销蚀：消损腐蚀。"},
+                {word: "羸弱", pinyin: "léi", explanation: "羸弱：瘦弱。"},
+                {word: "步履", pinyin: "lǚ", explanation: "步履：脚步。"},
+                {word: "告罄", pinyin: "qìnɡ", explanation: "告罄：指财物用完或货物售完。"},
+                {word: "遗孀", pinyin: "shuānɡ", explanation: "遗孀：某人死后，他的妻子称为某人的遗孀。"},
+                {word: "辐射", pinyin: "fú", explanation: "辐射：从中心向各个方向沿着直线伸展出去。"},
+                {word: "筛糠", pinyin: "shāi kānɡ", explanation: "筛糠：因惊吓或受冻而身体发抖。"},
+                {word: "遮蔽", pinyin: "zhē bì", explanation: "遮蔽：遮挡，掩盖。"},
+                {word: "躯壳", pinyin: "qiào", explanation: "躯壳：肉体。"},
+                {word: "脐带", pinyin: "qí", explanation: "脐带：连接胎儿与胎盘的带状物。"},
+                {word: "犁铧", pinyin: "huá", explanation: "犁铧：安装在犁的下端，用来翻土的铁器。"},
+                {word: "真谛", pinyin: "dì", explanation: "真谛：真实的意义或道理。"},
+                {word: "砭骨", pinyin: "biān", explanation: "砭骨：刺入骨髓，形容使人感觉非常冷或疼痛非常剧烈。"},
+                {word: "履践", pinyin: "jiàn", explanation: "履践：实践，实地去做。"},
+                {word: "崔巍", pinyin: "wēi", explanation: "崔巍：形容山高大雄伟。"},
+                {word: "阴霾", pinyin: "mái", explanation: "阴霾：空气中因悬浮着大量的烟、尘等微粒而形成的混浊现象。"},
+                {word: "疆域", pinyin: "yù", explanation: "疆域：国家的领土。"},
+                {word: "污涩", pinyin: "sè", explanation: "污涩：肮脏不光滑。"},
+                {word: "红绫", pinyin: "hónɡ línɡ", explanation: "红绫：红色的绫子。"},
+                {word: "怂恿", pinyin: "sǒnɡ yǒnɡ", explanation: "怂恿：鼓动别人去做某事。"},
+                {word: "怅然", pinyin: "chànɡ", explanation: "怅然：不愉快的样子。"},
+                {word: "蜷伏", pinyin: "quán", explanation: "蜷伏：弯着身体卧倒。"},
+                {word: "惩戒", pinyin: "chénɡ", explanation: "惩戒：通过处罚来警戒。"},
+                {word: "肌腱", pinyin: "jiàn", explanation: "肌腱：连接肌肉与骨骼的结缔组织。"},
+                {word: "逞能", pinyin: "chěnɡ", explanation: "逞能：显示自己能干。"},
+                {word: "恍惚", pinyin: "huǎnɡ hū", explanation: "恍惚：神志不清，精神不集中。"},
+                {word: "甜腻", pinyin: "nì", explanation: "甜腻：甜而油腻。"},
+                {word: "娴熟", pinyin: "xián", explanation: "娴熟：熟练。"},
+                {word: "劝诱", pinyin: "yòu", explanation: "劝诱：劝说诱导。"},
+                {word: "抽搐", pinyin: "chù", explanation: "抽搐：肌肉不随意地收缩。"},
+                {word: "沟壑", pinyin: "hè", explanation: "沟壑：山沟，坑。"},
+                {word: "不羁", pinyin: "jī", explanation: "不羁：不受约束。"},
+                {word: "剽悍", pinyin: "piāo hàn", explanation: "剽悍：敏捷而勇猛。"},
+                {word: "窥伺", pinyin: "kuī sì", explanation: "窥伺：暗中观察，等待机会。"},
+                {word: "疮痍", pinyin: "chuānɡ yí", explanation: "疮痍：创伤，比喻遭受破坏或灾害后的景象。"},
+                {word: "枉然", pinyin: "wǎnɡ", explanation: "枉然：徒然，得不到任何收获。"},
+                {word: "阔绰", pinyin: "chuò", explanation: "阔绰：排场大，生活奢侈。"},
+                {word: "观瞻", pinyin: "zhān", explanation: "观瞻：观赏，瞻望。"},
+                {word: "妍丽", pinyin: "yán", explanation: "妍丽：美丽。"},
+                {word: "庇荫", pinyin: "bì yìn", explanation: "庇荫：遮挡阳光，比喻包庇或袒护。"},
+                {word: "遒劲", pinyin: "qiú", explanation: "遒劲：雄健有力。"},
+                {word: "犷野", pinyin: "ɡuǎnɡ", explanation: "犷野：粗野，蛮横。"},
+                {word: "畸形", pinyin: "jī", explanation: "畸形：生物体某部分发育不正常。"},
+                {word: "颚骨", pinyin: "è", explanation: "颚骨：口腔的上部和下部的骨头。"},
+                {word: "妒忌", pinyin: "dù jì", explanation: "妒忌：忌妒。"},
+                {word: "人迹罕至", pinyin: "hǎn", explanation: "人迹罕至：很少有人去的地方。"},
+                {word: "人声鼎沸", pinyin: "dǐng", explanation: "人声鼎沸：形容人群的声音吵吵嚷嚷，就像煮开了锅一样。"},
+                {word: "来势汹汹", pinyin: "xiōnɡ", explanation: "来势汹汹：动作或事物到来的气势很厉害。"},
+                {word: "荒草萋萋", pinyin: "qī", explanation: "荒草萋萋：形容杂草茂盛的样子。"},
+                {word: "九曲连环", pinyin: "qū", explanation: "九曲连环：形容河流弯弯曲曲。"},
+                {word: "可歌可泣", pinyin: "qì", explanation: "可歌可泣：值得歌颂，使人感动得流泪。"},
+                {word: "鲜为人知", pinyin: "xiǎn", explanation: "鲜为人知：很少有人知道。"},
+                {word: "当之无愧", pinyin: "kuì", explanation: "当之无愧：当得起某种称号或荣誉，无须感到惭愧。"},
+                {word: "锋芒毕露", pinyin: "lù", explanation: "锋芒毕露：锐气和才华全都显露出来。"},
+                {word: "家喻户晓", pinyin: "yù", explanation: "家喻户晓：每家每户都知道。"},
+                {word: "妇孺皆知", pinyin: "rú", explanation: "妇孺皆知：妇女和小孩都知道，形容大家都知道或一看就明白的简单事物。"},
+                {word: "马革裹尸", pinyin: "ɡuǒ", explanation: "马革裹尸：用马皮把尸体裹起来，指军人战死于战场。"},
+                {word: "鞠躬尽瘁，死而后已", pinyin: "cuì", explanation: "鞠躬尽瘁，死而后已：指勤勤恳恳，竭尽心力，到死为止。"},
+                {word: "锲而不舍", pinyin: "qiè", explanation: "锲而不舍：不断地镂刻，比喻有恒心，有毅力。"},
+                {word: "兀兀穷年", pinyin: "wù", explanation: "兀兀穷年：辛辛苦苦地一年到头这样做。"},
+                {word: "沥尽心血", pinyin: "lì", explanation: "沥尽心血：比喻付出了全部精力。"},
+                {word: "潜心贯注", pinyin: "qián", explanation: "潜心贯注：用心专而深。"},
+                {word: "心会神凝", pinyin: "nínɡ", explanation: "心会神凝：精神高度集中。"},
+                {word: "群蚁排衙", pinyin: "yá", explanation: "群蚁排衙：指整齐地排列着。"},
+                {word: "一反既往", pinyin: "jì", explanation: "一反既往：完全与以前相反。"},
+                {word: "迥乎不同", pinyin: "jiǒnɡ", explanation: "迥乎不同：形容差别很大，完全不一样。"},
+                {word: "慷慨淋漓", pinyin: "kānɡ kǎi lín lí", explanation: "慷慨淋漓：形容说话、写文章意气昂扬，言辞畅快。"},
+                {word: "气冲斗牛", pinyin: "dǒu", explanation: "气冲斗牛：形容气势之盛可以直冲云霄。"},
+                {word: "惹人注目", pinyin: "rě", explanation: "惹人注目：引起别人的注意。"},
+                {word: "杂乱无章", pinyin: "", explanation: "杂乱无章：又多又乱，没有条理。"},
+                {word: "博学多识", pinyin: "bó", explanation: "博学多识：学问广博，见识丰富。"},
+                {word: "义愤填膺", pinyin: "yīnɡ", explanation: "义愤填膺：胸中充满义愤。"},
+                {word: "一拍即合", pinyin: "jí", explanation: "一拍即合：一打拍子就合于乐曲的节奏，比喻双方意见很快取得一致。"},
+                {word: "忘乎所以", pinyin: "wànɡ", explanation: "忘乎所以：由于过度兴奋或骄傲自满而忘记了应有的态度。"},
+                {word: "大彻大悟", pinyin: "chè", explanation: "大彻大悟：彻底觉悟或醒悟。"},
+                {word: "参差不齐", pinyin: "cēn cī", explanation: "参差不齐：长短、高低不齐。"},
+                {word: "本色当行", pinyin: "hánɡ", explanation: "本色当行：做本行的事，成绩十分显著。"},
+                {word: "低回婉转", pinyin: "wǎn zhuǎn", explanation: "低回婉转：形容声音回旋起伏，抑扬动听。"},
+                {word: "叱咤风云", pinyin: "chì zhà", explanation: "叱咤风云：一声呼喊、怒喝，可以使风云翻腾起来，形容威力极大。"},
+                {word: "浑身解数", pinyin: "xiè", explanation: "浑身解数：所有的本领，全部的权术手段。"},
+                {word: "高视阔步", pinyin: "kuò", explanation: "高视阔步：形容气概不凡或态度傲慢。"},
+                {word: "尽态极妍", pinyin: "yán", explanation: "尽态极妍：使仪态和丽质最充分地显示出来。"},
+                {word: "息息相通", pinyin: "", explanation: "息息相通：呼吸相关联，形容彼此的关系非常密切。"},
+                {word: "坚持不懈", pinyin: "xiè", explanation: "坚持不懈：坚持到底，一点不松懈。"},
+                {word: "毛骨悚然", pinyin: "sǒnɡ", explanation: "毛骨悚然：汗毛竖起，脊梁骨发冷，形容十分恐惧。"},
+                {word: "耀武扬威", pinyin: "yào", explanation: "耀武扬威：炫耀武力，显示威风。"},
+                {word: "扬扬得意", pinyin: "yánɡ", explanation: "扬扬得意：形容十分得意的样子。"},
+                {word: "怏怏不乐", pinyin: "yànɡ", explanation: "怏怏不乐：心中郁闷，很不快活。"},
+                {word: "姗姗来迟", pinyin: "shān", explanation: "姗姗来迟：形容慢腾腾地来晚了。"},
+                {word: "忧心忡忡", pinyin: "chōnɡ", explanation: "忧心忡忡：形容心事重重，非常忧愁。"},
+                {word: "疲惫不堪", pinyin: "kān", explanation: "疲惫不堪：形容非常疲乏。"},
+                {word: "畏缩不前", pinyin: "wèi", explanation: "畏缩不前：畏惧退缩，不敢前进。"},
+                {word: "语无伦次", pinyin: "lún", explanation: "语无伦次：话讲得乱七八糟，毫无次序。"},
+                {word: "卷土重来", pinyin: "chónɡ", explanation: "卷土重来：比喻失败之后重新恢复势力。"},
+                {word: "芸芸众生", pinyin: "yún", explanation: "芸芸众生：指一切有生命的东西，也用来指众多的平常人。"},
+                {word: "养精蓄锐", pinyin: "xù", explanation: "养精蓄锐：保养精神，蓄集力量。"},
+                {word: "头昏眼花", pinyin: "hūn", explanation: "头昏眼花：头脑昏晕，眼睛发花。"},
+                {word: "迫不及待", pinyin: "", explanation: "迫不及待：急迫得不能等待。"},
+                {word: "孜孜不倦", pinyin: "zī", explanation: "孜孜不倦：工作或学习勤奋不知疲倦。"},
+                {word: "刚毅不屈", pinyin: "yì", explanation: "刚毅不屈：刚强坚毅，不肯屈服。"},
+                {word: "妄下断语", pinyin: "wànɡ", explanation: "妄下断语：胡乱地下结论。"},
+                {word: "进退维谷", pinyin: "wéi", explanation: "进退维谷：无论是进还是退，都是处在困境之中。"},
+                {word: "一尘不染", pinyin: "rǎn", explanation: "一尘不染：形容非常清洁。"},
+                {word: "略胜一筹", pinyin: "chóu", explanation: "略胜一筹：比较起来，略微好一些。"},
+                {word: "眼花缭乱", pinyin: "liáo", explanation: "眼花缭乱：眼睛看到复杂纷繁的东西而感到迷乱。"},
+                {word: "秩序井然", pinyin: "zhì", explanation: "秩序井然：形容整齐不乱的样子。"},
+                {word: "慷慨以赴", pinyin: "kānɡ kǎi", explanation: "慷慨以赴：毫无私心、毫不吝惜地前往。"},
+                {word: "相得益彰", pinyin: "zhānɡ", explanation: "相得益彰：指两个人或两件事物互相配合，双方的能力和作用更能显示出来。"}
+            ],
+            "8-1": [
+                {word: "阻遏", pinyin: "è", explanation: "阻遏：阻止。"},
+                {word: "寒噤", pinyin: "jìn", explanation: "寒噤：因受冷或受惊而身体颤动。"},
+                {word: "仄歪", pinyin: "zè", explanation: "仄歪：倾斜。"},
+                {word: "拂晓", pinyin: "fú", explanation: "拂晓：天快亮的时候。"},
+                {word: "瓦砾", pinyin: "lì", explanation: "瓦砾：破碎的砖头瓦片。"},
+                {word: "地窖", pinyin: "jiào", explanation: "地窖：保藏薯类、蔬菜等的地洞或地下室。"},
+                {word: "鞠躬", pinyin: "jū gōnɡ", explanation: "鞠躬：弯身行礼。"},
+                {word: "赃物", pinyin: "zānɡ", explanation: "赃物：贪污、受贿或盗窃得来的财物。"},
+                {word: "箱箧", pinyin: "qiè", explanation: "箱箧：箱子。"},
+                {word: "制裁", pinyin: "cái", explanation: "制裁：用强力管束并处罚。"},
+                {word: "肃穆", pinyin: "mù", explanation: "肃穆：严肃而恭敬。"},
+                {word: "荒谬", pinyin: "miù", explanation: "荒谬：极端错误，非常不合情理。"},
+                {word: "惶急", pinyin: "huánɡ", explanation: "惶急：恐惧慌张。"},
+                {word: "疮疤", pinyin: "chuānɡ", explanation: "疮疤：疮好了以后留下的疤。"},
+                {word: "诘问", pinyin: "jié", explanation: "诘问：追问，责问。"},
+                {word: "霹雳", pinyin: "pī lì", explanation: "霹雳：云和地面之间发生的一种强烈雷电现象。"},
+                {word: "交卸", pinyin: "xiè", explanation: "交卸：旧时官吏卸职，向后任交代。"},
+                {word: "奔丧", pinyin: "sānɡ", explanation: "奔丧：从外地急忙赶回去料理长辈亲属的丧事。"},
+                {word: "狼藉", pinyin: "jí", explanation: "狼藉：乱七八糟，杂乱不堪。"},
+                {word: "赋闲", pinyin: "fù", explanation: "赋闲：没有职业在家闲着。"},
+                {word: "颓唐", pinyin: "tuí", explanation: "颓唐：精神萎靡。"},
+                {word: "琐屑", pinyin: "suǒ xiè", explanation: "琐屑：细小而繁多的事。"},
+                {word: "凹凼", pinyin: "dànɡ", explanation: "凹凼：凹陷的水坑。"},
+                {word: "尴尬", pinyin: "ɡān ɡà", explanation: "尴尬：处境困难，不好处理。"},
+                {word: "烦躁", pinyin: "zào", explanation: "烦躁：烦闷急躁。"},
+                {word: "伛偻", pinyin: "ｙǔ ｌǚ", explanation: "伛偻：腰背弯曲。"},
+                {word: "荒僻", pinyin: "pì", explanation: "荒僻：荒凉偏僻。"},
+                {word: "塌败", pinyin: "tā", explanation: "塌败：塌陷破败。"},
+                {word: "取缔", pinyin: "dì", explanation: "取缔：明令取消或禁止。"},
+                {word: "骷髅", pinyin: "kū lóu", explanation: "骷髅：干枯无肉的死人头骨或全副骨骼。"},
+                {word: "滞笨", pinyin: "zhì", explanation: "滞笨：呆滞笨拙。"},
+                {word: "愧怍", pinyin: "kuì zuò", explanation: "愧怍：惭愧。"},
+                {word: "稀罕", pinyin: "hɑn", explanation: "稀罕：稀奇，少有。"},
+                {word: "噩耗", pinyin: "è", explanation: "噩耗：指亲近的人死亡的消息。"},
+                {word: "呵斥", pinyin: "hē chì", explanation: "呵斥：大声斥责。"},
+                {word: "焦灼", pinyin: "zhuó", explanation: "焦灼：非常着急。"},
+                {word: "伎俩", pinyin: "jì liǎnɡ", explanation: "伎俩：不正当的手段。"},
+                {word: "颠沛", pinyin: "pèi", explanation: "颠沛：穷困，受挫折。"},
+                {word: "吊唁", pinyin: "yàn", explanation: "吊唁：祭奠死者并慰问家属。"},
+                {word: "文绉绉", pinyin: "zhōu", explanation: "文绉绉：形容人谈吐、举止文雅的样子。"},
+                {word: "古朴", pinyin: "pǔ", explanation: "古朴：朴素而有古代的风格。"},
+                {word: "推崇", pinyin: "chónɡ", explanation: "推崇：十分推重。"},
+                {word: "驻足", pinyin: "zhù", explanation: "驻足：停止脚步。"},
+                {word: "丘壑", pinyin: "hè", explanation: "丘壑：山和溪谷，泛指山水美丽的地方。"},
+                {word: "轩榭", pinyin: "xuān xiè", explanation: "轩榭：指以轩敞为特点的亭阁台榭一类建筑物。"},
+                {word: "嶙峋", pinyin: "lín xún", explanation: "嶙峋：形容山石峻峭、重叠。"},
+                {word: "镂空", pinyin: "lòu", explanation: "镂空：在物体上雕刻出穿透物体的花纹或文字。"},
+                {word: "蔷薇", pinyin: "qiánɡ", explanation: "蔷薇：一种植物，花白色或淡红色，有芳香。"},
+                {word: "琉璃", pinyin: "liú", explanation: "琉璃：用铝和钠的硅酸化合物烧制成的釉料。"},
+                {word: "藻井", pinyin: "zǎo", explanation: "藻井：宫殿、厅堂的天花板上一块一块的装饰，多为方格形，有彩色图案。"},
+                {word: "蟠龙", pinyin: "pán", explanation: "蟠龙：盘曲的龙。"},
+                {word: "屏风", pinyin: "pínɡ", explanation: "屏风：放在室内用来挡风或隔断视线的用具。"},
+                {word: "纳凉", pinyin: "nà", explanation: "纳凉：乘凉。"},
+                {word: "帷幕", pinyin: "wéi", explanation: "帷幕：挂在较大的屋子里或舞台上的遮挡用的幕。"},
+                {word: "伧俗", pinyin: "cānɡ", explanation: "伧俗：粗俗鄙陋。"},
+                {word: "造型", pinyin: "xínɡ", explanation: "造型：创造出来的物体的形象。"},
+                {word: "萌发", pinyin: "ménɡ", explanation: "萌发：种子或孢子发芽，比喻事物发生。"},
+                {word: "翩然", pinyin: "piān", explanation: "翩然：动作轻快的样子。"},
+                {word: "孕育", pinyin: "yùn", explanation: "孕育：怀胎生育，比喻既存的事物中酝酿着新事物。"},
+                {word: "繁衍", pinyin: "yǎn", explanation: "繁衍：逐渐增多或增广。"},
+                {word: "胚胎", pinyin: "pēi", explanation: "胚胎：在母体内初期发育的动物体。"},
+                {word: "鳞片", pinyin: "lín", explanation: "鳞片：鱼类、爬行动物等身体表面长的角质或骨质小薄片。"},
+                {word: "脊椎", pinyin: "ｊǐ zhuī", explanation: "脊椎：脊柱，人和动物背部的主要支架。"},
+                {word: "两栖", pinyin: "qī", explanation: "两栖：可以在水中生活，也可以在陆地上生活。"},
+                {word: "蟾蜍", pinyin: "chán chú", explanation: "蟾蜍：一种两栖动物，体表有许多疙瘩，内有毒腺。"},
+                {word: "劫难", pinyin: "jié nàn", explanation: "劫难：灾难，灾祸。"},
+                {word: "追溯", pinyin: "sù", explanation: "追溯：逆流而上，向江河发源处走，比喻探索事物的由来。"},
+                {word: "褶皱", pinyin: "zhě", explanation: "褶皱：由于地壳运动，岩层受到压力而形成的连续弯曲的构造形式。"},
+                {word: "藩篱", pinyin: "fān lí", explanation: "藩篱：篱笆，比喻门户或屏障。"},
+                {word: "归咎", pinyin: "jiù", explanation: "归咎：归罪。"},
+                {word: "绮丽", pinyin: "qǐ", explanation: "绮丽：鲜艳美丽。"},
+                {word: "殷红", pinyin: "yān", explanation: "殷红：带黑的红色。"},
+                {word: "锐不可当", pinyin: "dānɡ", explanation: "锐不可当：锋利无比，不可抵挡。"},
+                {word: "转弯抹角", pinyin: "mò", explanation: "转弯抹角：沿着弯弯曲曲的路走，比喻说话、做事不直截了当。"},
+                {word: "张皇失措", pinyin: "huánɡ cuò", explanation: "张皇失措：慌慌张张，不知怎么办才好。"},
+                {word: "荡然无存", pinyin: "dànɡ", explanation: "荡然无存：形容东西完全失去，一点没有留下。"},
+                {word: "大庭广众", pinyin: "tínɡ", explanation: "大庭广众：人多而公开的场合。"},
+                {word: "微不足道", pinyin: "wēi", explanation: "微不足道：非常渺小，不值得一提。"},
+                {word: "长途跋涉", pinyin: "bá", explanation: "长途跋涉：远距离的翻山渡水，形容路途遥远，行路辛苦。"},
+                {word: "穷愁潦倒", pinyin: "liáo", explanation: "穷愁潦倒：穷困愁苦，失意消沉。"},
+                {word: "连声诺诺", pinyin: "nuò", explanation: "连声诺诺：一声接一声地答应，表示完全顺从。"},
+                {word: "惟妙惟肖", pinyin: "xiào", explanation: "惟妙惟肖：形容描写或模仿得非常好，非常逼真。"},
+                {word: "巧妙绝伦", pinyin: "lún", explanation: "巧妙绝伦：方法或技术灵巧高明，超乎寻常。"},
+                {word: "因地制宜", pinyin: "yí", explanation: "因地制宜：根据不同地区的具体情况规定适宜的办法。"},
+                {word: "重峦叠嶂", pinyin: "luán", explanation: "重峦叠嶂：山峰一个连着一个，连绵不断。"},
+                {word: "销声匿迹", pinyin: "nì", explanation: "销声匿迹：指隐藏起来，不公开露面。"},
+                {word: "衰草连天", pinyin: "shuāi", explanation: "衰草连天：形容荒草遍地，极其荒凉的样子。"},
+                {word: "风雪载途", pinyin: "zài", explanation: "风雪载途：一路上都是风雪，形容旅途艰难。"},
+                {word: "草长莺飞", pinyin: "zhǎnɡ yīnɡ", explanation: "草长莺飞：形容江南暮春的景色。"},
+                {word: "周而复始", pinyin: "", explanation: "周而复始：转了一圈又一圈，不断循环。"},
+                {word: "天衣无缝", pinyin: "fènɡ", explanation: "天衣无缝：比喻事物周密完善，找不出什么毛病。"},
+                {word: "在劫难逃", pinyin: "jié", explanation: "在劫难逃：旧时迷信的人认为命里注定要遭受的灾难是无法逃脱的。"},
+                {word: "五彩斑斓", pinyin: "lán", explanation: "五彩斑斓：指多种颜色错杂而繁多耀眼。"},
+                {word: "啸聚山林", pinyin: "xiào", explanation: "啸聚山林：指反抗反动统治而聚众起事。"},
+                {word: "束手无策", pinyin: "shù", explanation: "束手无策：遇到问题，就像手被捆住一样，一点办法也没有。"},
+                {word: "物竞天择", pinyin: "zé", explanation: "物竞天择：生物相互竞争，能适应者生存下来。"},
+                {word: "无动于衷", pinyin: "zhōnɡ", explanation: "无动于衷：心里一点儿也没有触动，指对应该关心、注意的事情毫不关心，置之不理。"}
+            ],
+            "8-2": [
+                {word: "绯红", pinyin: "fēi", explanation: "绯红：鲜红。"},
+                {word: "不逊", pinyin: "xùn", explanation: "不逊：没有礼貌，骄傲。"},
+                {word: "诘责", pinyin: "jié", explanation: "诘责：质问并责备。"},
+                {word: "匿名", pinyin: "nì", explanation: "匿名：不具名或不写真名。"},
+                {word: "宽恕", pinyin: "shù", explanation: "宽恕：宽容饶恕。"},
+                {word: "凄惨", pinyin: "qī cǎn", explanation: "凄惨：凄凉悲惨。"},
+                {word: "奥秘", pinyin: "ào mì", explanation: "奥秘：深奥神秘。"},
+                {word: "黝黑", pinyin: "yǒu", explanation: "黝黑：黑。"},
+                {word: "滞留", pinyin: "zhì", explanation: "滞留：停留不动。"},
+                {word: "禁锢", pinyin: "ɡù", explanation: "禁锢：束缚，强力限制。"},
+                {word: "轩昂", pinyin: "xuān ánɡ", explanation: "轩昂：精神饱满，气度不凡。"},
+                {word: "锃亮", pinyin: "zènɡ", explanation: "锃亮：形容反光发亮。"},
+                {word: "愚钝", pinyin: "dùn", explanation: "愚钝：愚笨，不伶俐。"},
+                {word: "犀利", pinyin: "xī", explanation: "犀利：锋利，锐利，形容语言、文笔等尖锐。"},
+                {word: "侏儒", pinyin: "zhū rú", explanation: "侏儒：身材异常矮小的人。"},
+                {word: "酒肆", pinyin: "sì", explanation: "酒肆：酒馆。"},
+                {word: "朔方", pinyin: "shuò", explanation: "朔方：北方。"},
+                {word: "褪尽", pinyin: "tuì", explanation: "褪尽：颜色退没了。"},
+                {word: "凛冽", pinyin: "lǐn liè", explanation: "凛冽：刺骨地寒冷。"},
+                {word: "眷念", pinyin: "juàn", explanation: "眷念：想念。"},
+                {word: "彷徨", pinyin: "pánɡ huánɡ", explanation: "彷徨：走来走去，犹疑不决，不知往哪个方向去。"},
+                {word: "睥睨", pinyin: "pì nì", explanation: "睥睨：眼睛斜着看，表示傲视或厌恶。"},
+                {word: "污秽", pinyin: "huì", explanation: "污秽：肮脏的东西。"},
+                {word: "迸射", pinyin: "bènɡ shè", explanation: "迸射：向外溅出或喷射。"},
+                {word: "虐待", pinyin: "nüè", explanation: "虐待：用残暴狠毒的手段对待。"},
+                {word: "雷霆", pinyin: "tínɡ", explanation: "雷霆：雷暴，霹雳，比喻威力或怒气。"},
+                {word: "胆怯", pinyin: "qiè", explanation: "胆怯：胆小，缺少勇气。"},
+                {word: "翡翠", pinyin: "fěi", explanation: "翡翠：一种矿物，绿色、蓝绿色或白色中带绿色斑纹。"},
+                {word: "蜿蜒", pinyin: "wān yán", explanation: "蜿蜒：弯弯曲曲地延伸。"},
+                {word: "执拗", pinyin: "zhí niù", explanation: "执拗：固执任性，不听别人意见。"},
+                {word: "憔悴", pinyin: "qiáo cuì", explanation: "憔悴：形容人瘦弱，面色不好看。"},
+                {word: "馈赠", pinyin: "kuì zènɡ", explanation: "馈赠：赠送。"},
+                {word: "真谛", pinyin: "dì", explanation: "真谛：真实的意义或道理。"},
+                {word: "璀璨", pinyin: "cuǐ càn", explanation: "璀璨：形容珠玉等光彩鲜明。"},
+                {word: "镶嵌", pinyin: "xiānɡ qiàn", explanation: "镶嵌：把一物体嵌入另一物体内。"},
+                {word: "酷肖", pinyin: "xiào", explanation: "酷肖：极像。"},
+                {word: "蓬蒿", pinyin: "hāo", explanation: "蓬蒿：飞蓬和蒿子，借指野草。"},
+                {word: "咫尺", pinyin: "zhǐ", explanation: "咫尺：比喻距离很近。"},
+                {word: "呐喊", pinyin: "nà", explanation: "呐喊：大声喊叫助威。"},
+                {word: "萧瑟", pinyin: "sè", explanation: "萧瑟：形容风吹树木的声音，也形容景色凄凉。"},
+                {word: "和煦", pinyin: "xù", explanation: "和煦：温暖。"},
+                {word: "干涸", pinyin: "hé", explanation: "干涸：河道、池塘等没有水了。"},
+                {word: "吞噬", pinyin: "shì", explanation: "吞噬：吞食。"},
+                {word: "裸露", pinyin: "luǒ", explanation: "裸露：没有东西遮盖。"},
+                {word: "媲美", pinyin: "pì", explanation: "媲美：美（好）的程度差不多，比美。"},
+                {word: "挑衅", pinyin: "tiǎo xìn", explanation: "挑衅：借端生事，企图引起冲突或战争。"},
+                {word: "缄默", pinyin: "jiān", explanation: "缄默：闭口不说话。"},
+                {word: "狩猎", pinyin: "shòu", explanation: "狩猎：打猎。"},
+                {word: "凋零", pinyin: "diāo", explanation: "凋零：凋谢零落。"},
+                {word: "哂笑", pinyin: "shěn", explanation: "哂笑：讥笑。"},
+                {word: "牟取", pinyin: "móu", explanation: "牟取：谋取名利。"},
+                {word: "蹲踞", pinyin: "dūn jù", explanation: "蹲踞：两腿弯曲，像坐的样子，但臀部不着地。"},
+                {word: "酬和", pinyin: "chóu hè", explanation: "酬和：用诗词应答。"},
+                {word: "熹微", pinyin: "xī", explanation: "熹微：形容阳光不强（多指清晨的阳光）。"},
+                {word: "譬喻", pinyin: "pì", explanation: "譬喻：比喻。"},
+                {word: "淳朴", pinyin: "chún", explanation: "淳朴：诚实朴素。"},
+                {word: "门楣", pinyin: "méi", explanation: "门楣：门框上端的横木。"},
+                {word: "腌制", pinyin: "yān", explanation: "腌制：用盐、糖、酱、酒等浸渍食物。"},
+                {word: "籍贯", pinyin: "jí", explanation: "籍贯：祖居或个人出生的地方。"},
+                {word: "招徕", pinyin: "lái", explanation: "招徕：招揽。"},
+                {word: "荸荠", pinyin: "bí qí", explanation: "荸荠：一种多年生草本植物，地下茎扁圆形，皮赤褐色，肉白色，可以吃。"},
+                {word: "铁铉", pinyin: "xuàn", explanation: "铁铉：一种铁制的器具。"},
+                {word: "饽饽", pinyin: "bō bo", explanation: "饽饽：馒头或其他面食，也指用杂粮面制成的块状食物。"},
+                {word: "家醅", pinyin: "pēi", explanation: "家醅：自家酿的酒。"},
+                {word: "抠门", pinyin: "kōu", explanation: "抠门：吝啬。"},
+                {word: "油光可鉴", pinyin: "jiàn", explanation: "油光可鉴：形容非常光亮润泽。"},
+                {word: "抑扬顿挫", pinyin: "cuò", explanation: "抑扬顿挫：指声音的高低起伏和停顿转折。"},
+                {word: "深恶痛疾", pinyin: "wù jí", explanation: "深恶痛疾：指对某人或某事物极端厌恶痛恨。"},
+                {word: "翻来覆去", pinyin: "fù", explanation: "翻来覆去：形容一次又一次，也形容来回翻动身体。"},
+                {word: "鹤立鸡群", pinyin: "hè", explanation: "鹤立鸡群：比喻一个人的才能或仪表在一群人里头显得很突出。"},
+                {word: "正襟危坐", pinyin: "jīn", explanation: "正襟危坐：理好衣襟端端正正坐着，形容严肃或拘谨的样子。"},
+                {word: "颔首低眉", pinyin: "hàn", explanation: "颔首低眉：低着头显得很谦卑恭顺的样子。"},
+                {word: "诚惶诚恐", pinyin: "huánɡ", explanation: "诚惶诚恐：惶恐不安。"},
+                {word: "粗制滥造", pinyin: "làn", explanation: "粗制滥造：制作粗劣，不讲究质量。"},
+                {word: "藏污纳垢", pinyin: "ɡòu", explanation: "藏污纳垢：比喻包容坏人坏事。"},
+                {word: "郁郁寡欢", pinyin: "yù ɡuǎ", explanation: "郁郁寡欢：心里苦闷，不快乐。"},
+                {word: "黯然失色", pinyin: "àn", explanation: "黯然失色：本指心情不好，脸色难看，后多比喻相形之下很有差距，远远不如。"},
+                {word: "广袤无垠", pinyin: "mào", explanation: "广袤无垠：广阔无边。"},
+                {word: "海誓山盟", pinyin: "ménɡ", explanation: "海誓山盟：男女相爱时立下的誓言，表示爱情要像山和海一样永恒不变。"},
+                {word: "长吁短叹", pinyin: "xū", explanation: "长吁短叹：长一声、短一声不住地叹气，形容发愁的神情。"},
+                {word: "千山万壑", pinyin: "hè", explanation: "千山万壑：形容山峦连绵，高低重叠。"},
+                {word: "盛气凌人", pinyin: "líng", explanation: "盛气凌人：傲慢的气势逼人。"},
+                {word: "相形见绌", pinyin: "chù", explanation: "相形见绌：跟另一人或事物比较起来显得远远不如。"},
+                {word: "精巧绝伦", pinyin: "lún", explanation: "精巧绝伦：精细巧妙，没有可以相比的。"},
+                {word: "美味佳肴", pinyin: "yáo", explanation: "美味佳肴：味道鲜美的食品。"},
+                {word: "沧海桑田", pinyin: "cānɡ", explanation: "沧海桑田：大海变成农田，农田变成大海，比喻世事变化很大。"},
+                {word: "鼠目寸光", pinyin: "shǔ", explanation: "鼠目寸光：形容目光短浅，没有远见。"},
+                {word: "颤颤巍巍", pinyin: "chàn chàn wēi wēi", explanation: "颤颤巍巍：抖动摇晃，多用来形容老年人或病人的某些动作。"},
+                {word: "莫衷一是", pinyin: "zhōnɡ", explanation: "莫衷一是：不能得出一致的结论。"},
+                {word: "慷慨大方", pinyin: "kānɡ kǎi", explanation: "慷慨大方：不吝啬，不小气。"},
+                {word: "众目睽睽", pinyin: "kuí", explanation: "众目睽睽：大家的眼睛都注视着。"},
+                {word: "一视同仁", pinyin: "", explanation: "一视同仁：同样看待，不分厚薄。"},
+                {word: "任劳任怨", pinyin: "rèn", explanation: "任劳任怨：做事不辞劳苦，不怕别人埋怨。"},
+                {word: "龙吟凤哕", pinyin: "yín huì", explanation: "龙吟凤哕：龙在吟啸，凤在鸣叫，形容声音美妙动听。"},
+                {word: "囊萤映雪", pinyin: "nánɡ yínɡ", explanation: "囊萤映雪：用口袋装萤火虫照着读书，利用雪的反光读书，形容刻苦攻读。"},
+                {word: "合辙押韵", pinyin: "zhé yùn", explanation: "合辙押韵：指诗词歌赋中，某些句子的末一字用韵母相同或相近的字，使音调和谐优美。"}
+            ],
+            "9-1": [
+                {word: "妖娆", pinyin: "ráo", explanation: "妖娆：娇艳美好。"},
+                {word: "田圃", pinyin: "pǔ", explanation: "田圃：田地和园圃。"},
+                {word: "喧嚷", pinyin: "xuān rǎnɡ", explanation: "喧嚷：大声地叫或说。"},
+                {word: "襁褓", pinyin: "qiǎnɡ bǎo", explanation: "襁褓：包裹婴儿的被子和带子。"},
+                {word: "旁骛", pinyin: "wù", explanation: "旁骛：在正业以外有所追求。"},
+                {word: "亵渎", pinyin: "xiè dú", explanation: "亵渎：轻慢，不尊敬。"},
+                {word: "骈进", pinyin: "pián", explanation: "骈进：一同前进。"},
+                {word: "陨落", pinyin: "yǔn luò", explanation: "陨落：从高空掉下。"},
+                {word: "灵柩", pinyin: "jiù", explanation: "灵柩：死者已经入殓的棺材。"},
+                {word: "睿智", pinyin: "ruì", explanation: "睿智：英明有远见。"},
+                {word: "谀词", pinyin: "yú", explanation: "谀词：阿谀奉承的话。"},
+                {word: "扶掖", pinyin: "yè", explanation: "扶掖：搀扶，扶助。"},
+                {word: "繁衍", pinyin: "yǎn", explanation: "繁衍：逐渐增多或增广。"},
+                {word: "萧索", pinyin: "xiāo", explanation: "萧索：缺乏生机，不热闹。"},
+                {word: "鄙夷", pinyin: "bǐ yí", explanation: "鄙夷：轻视，看不起。"},
+                {word: "恣睢", pinyin: "zì suī", explanation: "恣睢：任意胡为。"},
+                {word: "嬉闹", pinyin: "xī", explanation: "嬉闹：嬉笑打闹。"},
+                {word: "驱除", pinyin: "qū", explanation: "驱除：赶走，除掉。"},
+                {word: "拮据", pinyin: "jié jū", explanation: "拮据：缺少钱，境况窘迫。"},
+                {word: "栈桥", pinyin: "zhàn", explanation: "栈桥：火车站、港口、矿山或工厂的一种构筑物，形状略像桥，用于装卸货物。"},
+                {word: "煞白", pinyin: "shà", explanation: "煞白：面色极白，没有血色。"},
+                {word: "发窘", pinyin: "jiǒnɡ", explanation: "发窘：感到为难，表现出窘态。"},
+                {word: "抽噎", pinyin: "yē", explanation: "抽噎：一吸一顿地哭泣。"},
+                {word: "藻饰", pinyin: "shì", explanation: "藻饰：修饰（多指文章）。"},
+                {word: "狡黠", pinyin: "xiá", explanation: "狡黠：狡猾。"},
+                {word: "诘难", pinyin: "jié nàn", explanation: "诘难：诘问，为难。"},
+                {word: "滞碍", pinyin: "zhì ài", explanation: "滞碍：不通畅。"},
+                {word: "诓骗", pinyin: "kuānɡ", explanation: "诓骗：说谎话骗人。"},
+                {word: "逞辩", pinyin: "chěnɡ", explanation: "逞辩：卖弄口舌。"},
+                {word: "勾当", pinyin: "gòu dànɡ", explanation: "勾当：事情，今多指坏事情。"},
+                {word: "沉吟", pinyin: "yín", explanation: "沉吟：低声吟咏（文辞、诗句等），（遇到复杂或疑难的事）迟疑不决，低声自语。"},
+                {word: "禀请", pinyin: "bǐnɡ", explanation: "禀请：向上级或长辈请求。"},
+                {word: "谮害", pinyin: "zèn", explanation: "谮害：诬陷，中伤。"},
+                {word: "惑乱", pinyin: "huò", explanation: "惑乱：使迷惑混乱。"},
+                {word: "倒运", pinyin: "dǎo yùn", explanation: "倒运：倒霉。"},
+                {word: "腆着", pinyin: "tiǎn zhe", explanation: "腆着：挺着（胸、腹）。"},
+                {word: "商酌", pinyin: "zhuó", explanation: "商酌：商量斟酌。"},
+                {word: "相与", pinyin: "xiānɡ", explanation: "相与：彼此往来，相处。"},
+                {word: "腻烦", pinyin: "nì", explanation: "腻烦：因次数过多或时间过长而感觉厌烦。"},
+                {word: "红装素裹", pinyin: "ɡuǒ", explanation: "红装素裹：形容雪后天晴，红日和白雪交相辉映的壮丽景色。"},
+                {word: "一代天骄", pinyin: "jiāo", explanation: "一代天骄：指称雄一世的人物。"},
+                {word: "温声细语", pinyin: "", explanation: "温声细语：用温和的声音轻轻地说话。"},
+                {word: "润如油膏", pinyin: "rùn", explanation: "润如油膏：形容土地肥沃，细腻光滑得像油脂一样。"},
+                {word: "敬业乐群", pinyin: "", explanation: "敬业乐群：专心学习，和同学融洽相处。"},
+                {word: "强聒不舍", pinyin: "qiǎng ɡuō", explanation: "强聒不舍：唠唠叨叨说个没完。"},
+                {word: "断章取义", pinyin: "", explanation: "断章取义：不顾全篇文章或谈话的内容，而只根据自己的需要孤立地取其中一段或一句的意思。"},
+                {word: "言行相顾", pinyin: "", explanation: "言行相顾：指言行不互相矛盾。"},
+                {word: "不二法门", pinyin: "", explanation: "不二法门：佛教用语，指直接入道、不可言传的法门，后用来比喻最好的或独一无二的方法。"},
+                {word: "弥留之际", pinyin: "mí", explanation: "弥留之际：病重快要死的时候。"},
+                {word: "媚上欺下", pinyin: "mèi", explanation: "媚上欺下：讨好上司，欺压下属。"},
+                {word: "兼而有之", pinyin: "jiān", explanation: "兼而有之：指同时占有或具有几种事物。"},
+                {word: "恼羞成怒", pinyin: "nǎo", explanation: "恼羞成怒：由于羞愧和恼恨而发怒。"},
+                {word: "恪尽职守", pinyin: "kè", explanation: "恪尽职守：谨慎认真地做好本职工作。"},
+                {word: "廓然无累", pinyin: "kuò lěi", explanation: "廓然无累：空旷广阔，没有一点牵挂。"},
+                {word: "重蹈覆辙", pinyin: "chónɡ dǎo fù zhé", explanation: "重蹈覆辙：再走翻过车的老路，比喻不吸取失败的教训，重犯过去的错误。"},
+                {word: "涕泗横流", pinyin: "tì sì", explanation: "涕泗横流：眼泪鼻涕满脸乱淌，形容极度悲伤。"},
+                {word: "自知之明", pinyin: "", explanation: "自知之明：指了解自己的情况，能正确认识自己的长处与短处。"},
+                {word: "气吞斗牛", pinyin: "dǒu", explanation: "气吞斗牛：气势可以吞没星空，形容气魄很大。"},
+                {word: "根深蒂固", pinyin: "dì", explanation: "根深蒂固：比喻基础稳固，不容易动摇。"},
+                {word: "孜孜不倦", pinyin: "zī", explanation: "孜孜不倦：勤勉不懈怠。"},
+                {word: "轻而易举", pinyin: "", explanation: "轻而易举：形容事情容易做，不费力。"},
+                {word: "持之以恒", pinyin: "hénɡ", explanation: "持之以恒：长久地坚持下去。"},
+                {word: "味同嚼蜡", pinyin: "jiáo", explanation: "味同嚼蜡：形容没有味道，多指文章或讲话枯燥无味。"},
+                {word: "吹毛求疵", pinyin: "cī", explanation: "吹毛求疵：故意挑剔毛病，寻找差错。"},
+                {word: "咬文嚼字", pinyin: "jiáo", explanation: "咬文嚼字：过分地斟酌字句，多用来指死抠字眼而不注重精神实质。"},
+                {word: "寻章摘句", pinyin: "", explanation: "寻章摘句：读书时只摘记一些漂亮词句，不深入研究，也指写作只堆砌现成词句，缺乏创造性。"},
+                {word: "不求甚解", pinyin: "shèn", explanation: "不求甚解：原指读书只求理解精神，不刻意在字句上花工夫，现多指只求懂得个大概，不求深刻了解。"},
+                {word: "狂妄自大", pinyin: "wànɡ", explanation: "狂妄自大：极端的自高自大。"},
+                {word: "豁然贯通", pinyin: "huò", explanation: "豁然贯通：一下子明白通晓了某个道理。"},
+                {word: "开卷有益", pinyin: "", explanation: "开卷有益：读书总有好处。"},
+                {word: "怀古伤今", pinyin: "", explanation: "怀古伤今：追念古代的事情，感伤现在的事情。"}
+            ],
+            "9-2": [
+                {word: "锦幛", pinyin: "zhànɡ", explanation: "锦幛：有彩色花纹的丝织品。"},
+                {word: "荇藻", pinyin: "xìnɡ", explanation: "荇藻：多年生草本植物，叶子略呈圆形，浮在水面，根生在水底，花黄色。"},
+                {word: "蓬蒿", pinyin: "pénɡ hāo", explanation: "蓬蒿：飞蓬和蒿子，借指野草。"},
+                {word: "蝼蚁", pinyin: "lóu", explanation: "蝼蚁：蝼蛄和蚂蚁，用来代表微小的生物，比喻力量薄弱或地位低微的人。"},
+                {word: "干瘪", pinyin: "biě", explanation: "干瘪：干而收缩，不丰满。"},
+                {word: "淤滩", pinyin: "yū", explanation: "淤滩：淤泥形成的滩地。"},
+                {word: "胚芽", pinyin: "pēi", explanation: "胚芽：植物胚的组成部分之一，突破种子的皮后发育成叶和茎。"},
+                {word: "虔信", pinyin: "qián", explanation: "虔信：虔诚地相信。"},
+                {word: "慰藉", pinyin: "jiè", explanation: "慰藉：安慰。"},
+                {word: "晨曦", pinyin: "xī", explanation: "晨曦：晨光。"},
+                {word: "瞰望", pinyin: "kàn", explanation: "瞰望：从高处往下看。"},
+                {word: "阔绰", pinyin: "chuò", explanation: "阔绰：排场大，生活奢侈。"},
+                {word: "颓唐", pinyin: "tuí", explanation: "颓唐：精神萎靡。"},
+                {word: "捯气", pinyin: "dáo", explanation: "捯气：临死前急促、断续地呼吸。"},
+                {word: "唿哨", pinyin: "hū shào", explanation: "唿哨：把手指放在嘴里用力吹时，或物体迅速运动时，发出的尖锐的像哨子的声音。"},
+                {word: "隐匿", pinyin: "nì", explanation: "隐匿：隐藏，躲起来。"},
+                {word: "荣膺", pinyin: "yīnɡ", explanation: "荣膺：光荣地接受或承当。"},
+                {word: "窒息", pinyin: "zhì", explanation: "窒息：因外界氧气不足或其他气体过多或者呼吸系统发生障碍而呼吸困难甚至停止呼吸。"},
+                {word: "巉岩", pinyin: "chán", explanation: "巉岩：高而险的山岩。"},
+                {word: "骸骨", pinyin: "hái", explanation: "骸骨：尸骨，骨头。"},
+                {word: "骄奢", pinyin: "shē", explanation: "骄奢：骄横奢侈。"},
+                {word: "清吟", pinyin: "yín", explanation: "清吟：清美地吟哦。"},
+                {word: "荫庇", pinyin: "yìn", explanation: "荫庇：大树枝叶遮蔽阳光，宜于人们休息，比喻尊长照顾着晚辈或祖宗保佑着子孙。"},
+                {word: "芳馨", pinyin: "xīn", explanation: "芳馨：芳香。"},
+                {word: "云翳", pinyin: "yì", explanation: "云翳：阴暗的云。"},
+                {word: "倒坍", pinyin: "tān", explanation: "倒坍：倒塌。"},
+                {word: "瘠薄", pinyin: "jí bó", explanation: "瘠薄：土地缺少植物生长所需的养分、水分，不肥沃。"},
+                {word: "沉湎", pinyin: "miǎn", explanation: "沉湎：沉溺。"},
+                {word: "孱弱", pinyin: "chán", explanation: "孱弱：身体瘦弱。"},
+                {word: "瞻望", pinyin: "zhān", explanation: "瞻望：往远处看，往将来看。"},
+                {word: "攫取", pinyin: "jué", explanation: "攫取：掠夺。"},
+                {word: "臆测", pinyin: "yì", explanation: "臆测：主观地推测。"},
+                {word: "馈赠", pinyin: "kuì", explanation: "馈赠：赠送。"},
+                {word: "恻隐", pinyin: "cè", explanation: "恻隐：对受苦难的人表示同情。"},
+                {word: "豁免", pinyin: "huò", explanation: "豁免：免除。"},
+                {word: "告禀", pinyin: "bǐnɡ", explanation: "告禀：禀告。"},
+                {word: "庖代", pinyin: "páo", explanation: "庖代：替别人做事。"},
+                {word: "延纳", pinyin: "nà", explanation: "延纳：接纳。"},
+                {word: "饶恕", pinyin: "ráo shù", explanation: "饶恕：免予责罚。"},
+                {word: "糍粑", pinyin: "cí bā", explanation: "糍粑：把糯米蒸熟捣碎后做成的食品。"},
+                {word: "打鼾", pinyin: "hān", explanation: "打鼾：睡着时由于呼吸受阻而发出粗重的声音。"},
+                {word: "阴霾", pinyin: "mái", explanation: "阴霾：空气中因悬浮着大量的烟、尘等微粒而形成的混浊现象。"},
+                {word: "盘缠", pinyin: "chɑn", explanation: "盘缠：路费。"},
+                {word: "峥嵘", pinyin: "zhēnɡ rónɡ", explanation: "峥嵘：高峻，比喻才气、品格等超越寻常。"},
+                {word: "涟漪", pinyin: "lián yī", explanation: "涟漪：细小的波纹。"},
+                {word: "一气呵成", pinyin: "hē", explanation: "一气呵成：形容文章的气势首尾贯通，也形容完成整个工作的过程中不间断，不松懈。"},
+                {word: "妙手回春", pinyin: "", explanation: "妙手回春：称赞医生医道高明，能把垂危的病人治好。"},
+                {word: "断壁残垣", pinyin: "yuán", explanation: "断壁残垣：残缺不全的墙壁，形容房屋遭受破坏后的凄凉景象。"},
+                {word: "如坐针毡", pinyin: "zhān", explanation: "如坐针毡：像坐在插着针的毡子上，形容心神不宁，坐立不安。"},
+                {word: "芒刺在背", pinyin: "mánɡ", explanation: "芒刺在背：像芒和刺扎在背上一样，形容坐立不安。"},
+                {word: "天伦之乐", pinyin: "lún", explanation: "天伦之乐：指家庭中亲人团聚的快乐。"},
+                {word: "望眼欲穿", pinyin: "", explanation: "望眼欲穿：眼睛都要望穿了，形容盼望殷切。"},
+                {word: "吹毛求疵", pinyin: "cī", explanation: "吹毛求疵：故意挑剔毛病，寻找差错。"},
+                {word: "奄奄一息", pinyin: "yǎn", explanation: "奄奄一息：只剩下微弱的一口气，形容临近死亡。"},
+                {word: "一泻千里", pinyin: "xiè", explanation: "一泻千里：形容江河奔流直下，流得又快又远，也比喻文笔或乐曲气势奔放。"},
+                {word: "引颈受戮", pinyin: "lù", explanation: "引颈受戮：伸长脖子接受被杀，指不作抵抗而等死。"},
+                {word: "周道如砥", pinyin: "dǐ", explanation: "周道如砥：形容公路的平坦，畅通无阻。"},
+                {word: "遮天蔽日", pinyin: "bì", explanation: "遮天蔽日：遮蔽天空和太阳，形容事物体积庞大、数量众多或气势盛大。"},
+                {word: "山崩地裂", pinyin: "bēnɡ", explanation: "山崩地裂：山岳倒塌，大地裂开，形容响声巨大或变化剧烈。"},
+                {word: "浩瀚无垠", pinyin: "hàn yín", explanation: "浩瀚无垠：形容广阔无边。"},
+                {word: "乐此不疲", pinyin: "", explanation: "乐此不疲：因喜欢做某件事而不知疲倦，形容对某事特别爱好而沉浸其中。"},
+                {word: "万恶不赦", pinyin: "shè", explanation: "万恶不赦：罪恶多端不可饶恕。"},
+                {word: "鸡犬不宁", pinyin: "", explanation: "鸡犬不宁：形容骚扰得厉害，连鸡狗都不得安宁。"},
+                {word: "有例可援", pinyin: "yuán", explanation: "有例可援：有先例可参照。"},
+                {word: "遍稽群籍", pinyin: "jī", explanation: "遍稽群籍：查考遍了群书。"},
+                {word: "怡然自得", pinyin: "yí", explanation: "怡然自得：形容高兴而满足的样子。"},
+                {word: "睡眼惺忪", pinyin: "xīnɡ", explanation: "睡眼惺忪：形容睡觉的人刚睡醒，还没有完全清醒。"},
+                {word: "蹑手蹑脚", pinyin: "niè", explanation: "蹑手蹑脚：形容走路时脚步放得很轻。"},
+                {word: "鳞次栉比", pinyin: "zhì", explanation: "鳞次栉比：像鱼鳞和梳子的齿一样，一个挨一个地排列着，多用来形容房屋等密集。"},
+                {word: "通宵达旦", pinyin: "xiāo", explanation: "通宵达旦：从天黑到天亮。"},
+                {word: "顶礼膜拜", pinyin: "mó", explanation: "顶礼膜拜：佛教徒的最高敬礼，合掌举过头，然后跪下用头来叩人的脚，比喻对人特别恭敬或极端崇拜。"}
+            ]
+        };
+
+        // 游戏状态
+        let currentGrade = "7-1";
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalQuestions = 10;
+        let correctCount = 0;
+        let currentQuestions = [];
+        let answered = false;
+        let gamesPlayed = 0;
+        let soundEnabled = true;
+        
+        // 音频元素
+        const correctSound = document.getElementById('correctSound');
+        const wrongSound = document.getElementById('wrongSound');
+        
+        // DOM元素
+        const totalWordsCount = document.getElementById('totalWordsCount');
+        const currentGradeCount = document.getElementById('currentGradeCount');
+        const gamesPlayedElement = document.getElementById('gamesPlayed');
+        const pinyinDisplay = document.getElementById('pinyinDisplay');
+        const wordLength = document.getElementById('wordLength');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const answerExplanationArea = document.getElementById('answerExplanationArea');
+        const correctWord = document.getElementById('correctWord');
+        const correctPinyin = document.getElementById('correctPinyin');
+        const explanationText = document.getElementById('explanationText');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const scoreValue = document.getElementById('scoreValue');
+        const correctCountElement = document.getElementById('correctCount');
+        const accuracyRingValue = document.getElementById('accuracyRingValue');
+        const accuracyRingFill = document.querySelector('.accuracy-ring-fill');
+        const hintBtn = document.getElementById('hintBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const gradeButtons = document.querySelectorAll('.grade-btn');
+        const completionCard = document.getElementById('completionCard');
+        const finalScore = document.getElementById('finalScore');
+        const finalCorrectCount = document.getElementById('finalCorrectCount');
+        const totalQuestionsElement = document.getElementById('totalQuestions');
+        const completionMessage = document.getElementById('completionMessage');
+        const restartBtn = document.getElementById('restartBtn');
+        const toggleWordbank = document.getElementById('toggleWordbank');
+        const wordbankList = document.getElementById('wordbankList');
+        const wordbankItems = document.getElementById('wordbankItems');
+        const pronunciationBtn = document.getElementById('pronunciationBtn');
+        const soundToggle = document.getElementById('soundToggle');
+        
+        // 计算总词库量
+        function calculateTotalWords() {
+            let total = 0;
+            for (const grade in wordData) {
+                total += wordData[grade].length;
+            }
+            return total;
+        }
+        
+        // 初始化游戏
+        function initGame() {
+            // 更新统计数据
+            const totalWords = calculateTotalWords();
+            totalWordsCount.textContent = totalWords;
+            currentGradeCount.textContent = wordData[currentGrade].length;
+            gamesPlayed++;
+            gamesPlayedElement.textContent = gamesPlayed;
+            
+            // 重置游戏状态
+            currentQuestionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            answered = false;
+            
+            // 更新显示
+            scoreValue.textContent = score;
+            correctCountElement.textContent = correctCount;
+            updateAccuracy();
+            
+            // 为当前年级选择题目
+            selectQuestions();
+            
+            // 显示第一题
+            showQuestion();
+            
+            // 隐藏答案解释区域和完成卡片
+            answerExplanationArea.style.display = 'none';
+            completionCard.style.display = 'none';
+            
+            // 更新进度条
+            updateProgressBar();
+            
+            // 更新词库显示
+            updateWordbank();
+        }
+        
+        // 为当前年级选择题目
+        function selectQuestions() {
+            const gradeWords = wordData[currentGrade];
+            // 随机选择10个题目（如果题目不足10个，则使用所有题目）
+            const count = Math.min(totalQuestions, gradeWords.length);
+            currentQuestions = [...gradeWords].sort(() => 0.5 - Math.random()).slice(0, count);
+        }
+        
+        // 显示当前题目
+        function showQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                // 所有题目已完成，显示完成卡片
+                showCompletionCard();
+                return;
+            }
+            
+            const question = currentQuestions[currentQuestionIndex];
+            answered = false;
+            
+            // 更新问题文本
+            pinyinDisplay.textContent = `拼音: ${question.pinyin}`;
+            wordLength.textContent = question.word.length;
+            
+            // 清空选项容器
+            optionsContainer.innerHTML = '';
+            
+            // 准备选项：正确答案 + 3个其他词语
+            const options = [question.word];
+            
+            // 从当前年级的词库中随机选择3个其他词语作为干扰项
+            const gradeWords = wordData[currentGrade];
+            const otherWords = gradeWords.filter(item => item.word !== question.word);
+            const randomOtherWords = [...otherWords]
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 3)
+                .map(item => item.word);
+            
+            options.push(...randomOtherWords);
+            
+            // 随机排序选项
+            const shuffledOptions = [...options].sort(() => 0.5 - Math.random());
+            
+            // 创建选项按钮
+            shuffledOptions.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.addEventListener('click', () => checkAnswer(option, question.word, button));
+                optionsContainer.appendChild(button);
+            });
+            
+            // 更新进度文本
+            progressText.textContent = `${currentQuestionIndex + 1}/${currentQuestions.length}`;
+            
+            // 隐藏答案解释区域
+            answerExplanationArea.style.display = 'none';
+            
+            // 启用提示按钮
+            hintBtn.disabled = false;
+            hintBtn.style.opacity = '1';
+            
+            // 更新进度条
+            updateProgressBar();
+        }
+        
+        // 检查答案
+        function checkAnswer(selected, correct, button) {
+            if (answered) return;
+            answered = true;
+            
+            // 播放音效
+            if (soundEnabled) {
+                if (selected === correct) {
+                    correctSound.currentTime = 0;
+                    correctSound.play().catch(e => console.log("音频播放失败:", e));
+                } else {
+                    wrongSound.currentTime = 0;
+                    wrongSound.play().catch(e => console.log("音频播放失败:", e));
+                }
+            }
+            
+            // 添加脉冲动画
+            button.classList.add('pulse');
+            
+            // 禁用所有选项按钮
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach(btn => {
+                btn.disabled = true;
+                // 标记正确答案
+                if (btn.textContent === correct) {
+                    setTimeout(() => {
+                        btn.classList.add('correct');
+                    }, 300);
+                }
+            });
+            
+            // 标记用户选择的答案
+            if (selected === correct) {
+                setTimeout(() => {
+                    button.classList.add('correct');
+                }, 300);
+                score += 10;
+                correctCount++;
+                showScoreAnimation('+10', '#4CAF50');
+            } else {
+                setTimeout(() => {
+                    button.classList.add('wrong');
+                }, 300);
+                showScoreAnimation('答错了', '#F44336');
+            }
+            
+            // 更新分数
+            scoreValue.textContent = score;
+            correctCountElement.textContent = correctCount;
+            
+            // 显示正确答案和解释
+            const question = currentQuestions[currentQuestionIndex];
+            correctWord.textContent = question.word;
+            correctPinyin.textContent = `拼音: ${question.pinyin}`;
+            explanationText.textContent = question.explanation;
+            
+            // 设置发音按钮
+            pronunciationBtn.onclick = () => speakWord(question.word);
+            
+            setTimeout(() => {
+                answerExplanationArea.style.display = 'block';
+            }, 500);
+            
+            // 更新准确率
+            updateAccuracy();
+            
+            // 禁用提示按钮
+            hintBtn.disabled = true;
+            hintBtn.style.opacity = '0.5';
+        }
+        
+        // 文字转语音功能
+        function speakWord(word) {
+            if (!soundEnabled) return;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8; // 减慢语速
+                utterance.pitch = 1.0;
+                
+                // 添加脉冲动画
+                pronunciationBtn.classList.add('pulse');
+                setTimeout(() => {
+                    pronunciationBtn.classList.remove('pulse');
+                }, 300);
+                
+                speechSynthesis.speak(utterance);
+            } else {
+                alert('您的浏览器不支持文字转语音功能');
+            }
+        }
+        
+        // 显示得分动画
+        function showScoreAnimation(text, color) {
+            const animation = document.createElement('div');
+            animation.className = 'score-animation';
+            animation.textContent = text;
+            animation.style.color = color;
+            document.getElementById('scoreAnimation').appendChild(animation);
+            
+            // 动画结束后移除元素
+            setTimeout(() => {
+                animation.remove();
+            }, 1000);
+        }
+        
+        // 更新进度条
+        function updateProgressBar() {
+            const progressPercent = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            progressFill.style.width = `${progressPercent}%`;
+        }
+        
+        // 更新准确率
+        function updateAccuracy() {
+            const accuracy = currentQuestionIndex > 0 ? Math.round((correctCount / (currentQuestionIndex + 1)) * 100) : 0;
+            accuracyRingValue.textContent = `${accuracy}%`;
+            
+            // 更新进度环
+            const circumference = 2 * Math.PI * 54; // 半径54
+            const offset = circumference - (accuracy / 100) * circumference;
+            accuracyRingFill.style.strokeDashoffset = offset;
+        }
+        
+        // 显示完成卡片
+        function showCompletionCard() {
+            completionCard.style.display = 'block';
+            finalScore.textContent = score;
+            finalCorrectCount.textContent = correctCount;
+            totalQuestionsElement.textContent = currentQuestions.length;
+            
+            // 根据得分显示不同的消息
+            let message = '';
+            if (score >= 80) {
+                message = '太棒了！你是语文小天才！';
+            } else if (score >= 60) {
+                message = '不错！继续加油！';
+            } else {
+                message = '还需要多练习哦！';
+            }
+            
+            completionMessage.innerHTML = `${message}<br>你答对了 ${correctCount} 题，共 ${currentQuestions.length} 题`;
+        }
+        
+        // 提示功能
+        hintBtn.addEventListener('click', function() {
+            if (answered || currentQuestionIndex >= currentQuestions.length) return;
+            
+            // 使用提示扣5分
+            score = Math.max(0, score - 5);
+            scoreValue.textContent = score;
+            showScoreAnimation('-5', '#FF9800');
+            
+            // 更新准确率（因为分数变化可能影响准确率）
+            updateAccuracy();
+            
+            // 禁用提示按钮
+            hintBtn.disabled = true;
+            hintBtn.style.opacity = '0.5';
+            
+            // 高亮显示两个错误选项
+            const question = currentQuestions[currentQuestionIndex];
+            const allButtons = document.querySelectorAll('.option-btn');
+            let wrongOptionsHighlighted = 0;
+            
+            allButtons.forEach(btn => {
+                if (btn.textContent !== question.word && wrongOptionsHighlighted < 2) {
+                    btn.style.opacity = '0.5';
+                    btn.style.textDecoration = 'line-through';
+                    wrongOptionsHighlighted++;
+                }
+            });
+        });
+        
+        // 下一题功能
+        nextBtn.addEventListener('click', function() {
+            if (!answered && currentQuestionIndex < currentQuestions.length) {
+                alert('请先回答当前问题！');
+                return;
+            }
+            
+            currentQuestionIndex++;
+            showQuestion();
+        });
+        
+        // 年级选择功能
+        gradeButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // 更新活动按钮
+                gradeButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 更新当前年级
+                currentGrade = this.getAttribute('data-grade');
+                
+                // 重新初始化游戏
+                initGame();
+            });
+        });
+        
+        // 重新开始功能
+        restartBtn.addEventListener('click', function() {
+            initGame();
+        });
+        
+        // 更新词库显示
+        function updateWordbank() {
+            wordbankItems.innerHTML = '';
+            const gradeWords = wordData[currentGrade];
+            
+            gradeWords.forEach(item => {
+                const wordTag = document.createElement('div');
+                wordTag.className = 'word-tag';
+                wordTag.innerHTML = `
+                    <span>${item.word}</span>
+                    <span class="pinyin">${item.pinyin}</span>
+                `;
+                wordTag.addEventListener('click', () => {
+                    speakWord(item.word);
+                    wordTag.classList.add('pulse');
+                    setTimeout(() => {
+                        wordTag.classList.remove('pulse');
+                    }, 300);
+                });
+                wordbankItems.appendChild(wordTag);
+            });
+        }
+        
+        // 切换词库显示
+        toggleWordbank.addEventListener('click', function() {
+            wordbankList.classList.toggle('show');
+            if (wordbankList.classList.contains('show')) {
+                this.innerHTML = '<i class="fas fa-times"></i> 收起词库';
+            } else {
+                this.innerHTML = '<i class="fas fa-list"></i> 查看词库';
+            }
+        });
+        
+        // 音效控制
+        soundToggle.addEventListener('click', function() {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                this.innerHTML = '<i class="fas fa-volume-up"></i>';
+                this.classList.remove('muted');
+            } else {
+                this.innerHTML = '<i class="fas fa-volume-mute"></i>';
+                this.classList.add('muted');
+            }
+        });
+        
+        // 初始化游戏
+        initGame();
+    </script>
+</body>
+</html>
